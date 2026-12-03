@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#F7F3EC" />
+<title>Photobooth LDR — Setengah Kamu, Setengah Aku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F3EC; --text:#2A211E; --muted:#7B6D68; --accent:#7A1F24;
+    --card:#FFFCF7; --line:rgba(122,31,36,.16); --soft:#EDE6DA;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    min-height:100dvh; color:var(--text);
+    font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(rgba(122,31,36,.14) 1.25px, transparent 1.25px),
+      linear-gradient(to right, rgba(122,31,36,.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(122,31,36,.05) 1px, transparent 1px);
+    background-size:32px 32px,32px 32px,32px 32px;
+    background-position:16px 16px,0 0,0 0;
+  }
+  .wrap{max-width:460px;margin:0 auto;min-height:100dvh;padding:22px 18px 34px;display:flex;flex-direction:column;gap:18px}
+  header{text-align:center;padding-top:6px}
+  .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h1{font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:1.15;margin-top:6px}
+  h1 em{font-style:italic;color:var(--accent)}
+  main{flex:1;display:flex;flex-direction:column}
+  section{display:none;flex-direction:column;gap:16px;flex:1}
+  section.active{display:flex}
+  p.lead{color:var(--muted);font-size:14px;line-height:1.65;text-align:center}
+  .hintline{font-size:12px;color:var(--muted);text-align:center}
+
+  .btn{
+    width:100%;border:0;border-radius:999px;padding:16px 20px;font:inherit;font-weight:700;font-size:15px;
+    background:var(--accent);color:#FFF7F2;cursor:pointer;
+    transition:transform .12s ease,opacity .2s ease;
+    box-shadow:0 10px 24px rgba(122,31,36,.22);
+  }
+  .btn:active{transform:scale(.98)}
+  .btn[disabled]{opacity:.5;pointer-events:none}
+  .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line);box-shadow:none}
+
+  /* decorative half-strip on the start screen */
+  .mini{width:132px;margin:6px auto 0;background:var(--card);border-radius:10px;padding:7px;box-shadow:0 8px 20px rgba(42,33,30,.10);display:grid;gap:4px}
+  .mini .row{display:grid;grid-template-columns:1fr 1fr;gap:3px;height:26px}
+  .mini .half{background:var(--soft);border-radius:2px}
+  .mini .half.l{background:rgba(122,31,36,.22)}
+  .mini .half.r{border:1px dashed var(--line);background:transparent}
+
+  .cam{position:relative;width:100%;aspect-ratio:3/4;background:#141110;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px rgba(42,33,30,.22)}
+  .cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:grayscale(1) contrast(1.05);display:block}
+  .side-tag{position:absolute;top:12px;left:12px;background:rgba(20,17,16,.55);color:#FFF7F2;font-size:11px;font-weight:700;letter-spacing:.14em;padding:6px 11px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .count{position:absolute;inset:0;display:grid;place-items:center;font-size:96px;font-weight:800;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none}
+  @keyframes pop{0%{transform:scale(.55);opacity:0}55%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+  .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+
+  .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .thumb{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+  .thumb.empty{background:transparent;border:1px dashed var(--line)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .n{position:absolute;left:6px;bottom:6px;font-size:10px;font-weight:700;color:#fff;background:rgba(20,17,16,.5);width:17px;height:17px;border-radius:999px;display:grid;place-items:center}
+
+  .linkbox{display:flex;gap:8px}
+  .linkbox input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px;font:inherit;font-size:16px;color:var(--text)}
+  .linkbox button{flex:0 0 auto;border:0;background:var(--accent);color:#fff;border-radius:12px;padding:0 18px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+
+  .status{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--muted);font-size:13px}
+  .dot{width:8px;height:8px;border-radius:99px;background:var(--accent);animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+
+  .stripwrap{background:var(--card);border-radius:16px;padding:10px;box-shadow:0 18px 44px rgba(42,33,30,.18)}
+  .stripwrap canvas{width:100%;height:auto;display:block;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Photobooth</div>
+    <h1>Setengah <em>kamu</em>,<br>setengah <em>aku</em></h1>
+  </header>
+
+  <main>
+    <section id="screen-start">
+      <div class="mini" aria-hidden="true">
+        <div class="row"><span class="half l"></span><span class="half r"></span></div>
+        <div class="row"><span class="half l"></span><span class="half r"></span></div>
+        <div class="row"><span class="half l"></span><span class="half r"></span></div>
+        <div class="row"><span class="half l"></span><span class="half r"></span></div>
+      </div>
+      <p class="lead" id="start-lead">Foto berdua walau beda kota. Kamu isi setengah kiri, pasanganmu setengah kanan — 4 baris ke bawah.</p>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+        <button class="btn" id="btn-start">Nyalakan kamera</button>
+        <p class="hintline" id="start-hint">Setelah 4 foto, salin link dan kirim ke pasanganmu.</p>
+      </div>
+    </section>
+
+    <section id="screen-cam">
+      <div class="cam">
+        <video id="video" autoplay playsinline muted></video>
+        <span class="side-tag" id="side-tag">SISI KIRI</span>
+        <div class="count" id="countdown"></div>
+        <div class="flash" id="flash"></div>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+        <button class="btn" id="btn-capture">Ambil 4 foto</button>
+        <button class="btn ghost" id="btn-retake" style="display:none">Ulangi</button>
+      </div>
+    </section>
+
+    <section id="screen-wait">
+      <p class="lead">Bagianmu sudah tersimpan. Kirim link ini ke pasanganmu supaya dia isi setengah lainnya.</p>
+      <div class="linkbox">
+        <input id="link-input" readonly />
+        <button id="btn-copy">Salin</button>
+      </div>
+      <div class="thumbs" id="wait-thumbs"></div>
+      <div class="status" style="margin-top:auto">
+        <span class="dot"></span><span>Menunggu pasanganmu menyelesaikan bagiannya…</span>
+      </div>
+    </section>
+
+    <section id="screen-result">
+      <p class="lead">Fotomu sudah lengkap. Unduh dan simpan ya.</p>
+      <div class="stripwrap" id="strip-wrap"></div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+        <button class="btn" id="btn-download">Unduh foto</button>
+        <button class="btn ghost" id="btn-new">Mulai sesi baru</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, update, onValue, get, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBbXmHtNe9megt5QonuMdalpyO40gZLbf0",
+  authDomain: "kapsul-surat-c6426.firebaseapp.com",
+  databaseURL: "https://kapsul-surat-c6426-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "kapsul-surat-c6426",
+  storageBucket: "kapsul-surat-c6426.firebasestorage.app",
+  messagingSenderId: "322713402246",
+  appId: "1:322713402246:web:9a79fbc9fbaa316d008a07"
+};
+const db = getDatabase(initializeApp(firebaseConfig));
+
+// Halves live in RTDB; old sessions are auto-pruned so storage never piles up.
+const SESSIONS = "photobooth_ldr/sessions";
+const META = "photobooth_ldr/meta";
+const TTL_MS = 3 * 24 * 60 * 60 * 1000;
+
+const HALF_W = 360, HALF_H = 480, GAP = 6, PAD = 30, CAP = 70;
+const STRIP_W = HALF_W * 2 + GAP + PAD * 2;
+const STRIP_H = HALF_H * 4 + GAP * 3 + PAD + CAP + PAD;
+const SID_KEY = "pb_ldr_sid";
+
+const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const sections = document.querySelectorAll("section");
+
+let savedSid = "";
+try { savedSid = localStorage.getItem(SID_KEY) || ""; } catch (e) {}
+let sid = (params.get("s") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+if (!sid && savedSid) sid = savedSid;
+const role = params.get("s") ? "guest" : "host";
+
+let myShots = [null, null, null, null];
+let stream = null;
+let busy = false;
+let listening = false;
+let resultShown = false;
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const show = (id) => sections.forEach((s) => s.classList.toggle("active", s.id === id));
+
+function setStartCopy() {
+  const lead = $("#start-lead"), hint = $("#start-hint");
+  if (role === "guest") {
+    lead.textContent = "Pasanganmu sudah mengisi setengah kiri. Sekarang giliranmu mengisi setengah kanan, 4 baris ke bawah.";
+    hint.textContent = "Fotomu otomatis digabung dengan bagiannya.";
+  } else {
+    lead.textContent = "Foto berdua walau beda kota. Kamu isi setengah kiri, pasanganmu setengah kanan — 4 baris ke bawah.";
+    hint.textContent = "Setelah 4 foto, salin link dan kirim ke pasanganmu.";
+  }
+}
+
+function renderThumbs(container, shots) {
+  container.innerHTML = "";
+  shots.forEach((src, i) => {
+    const d = document.createElement("div");
+    d.className = "thumb" + (src ? "" : " empty");
+    if (src) {
+      const im = new Image();
+      im.src = src;
+      im.alt = "Foto " + (i + 1);
+      d.appendChild(im);
+    } else {
+      const n = document.createElement("span");
+      n.className = "n";
+      n.textContent = i + 1;
+      d.appendChild(n);
+    }
+    container.appendChild(d);
+  });
+}
+
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("Browser ini tidak mendukung kamera. Pakai Chrome atau Safari terbaru lewat HTTPS.");
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false
+    });
+    const v = $("#video");
+    v.srcObject = stream;
+    await v.play().catch(() => {});
+    $("#side-tag").textContent = role === "host" ? "SISI KIRI" : "SISI KANAN";
+    renderThumbs($("#thumbs"), myShots);
+    show("screen-cam");
+    updateCaptureBtn();
+  } catch (e) {
+    console.error(e);
+    alert("Kamera tidak bisa diakses. Izinkan akses kamera di browser, lalu coba lagi.");
+  }
+}
+
+function stopCamera() {
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  const v = $("#video");
+  if (v) v.srcObject = null;
+}
+
+function updateCaptureBtn() {
+  const done = myShots.every(Boolean);
+  $("#btn-capture").textContent = done
+    ? (role === "host" ? "Buat link untuk pasangan" : "Gabungkan foto")
+    : "Ambil 4 foto";
+  $("#btn-retake").style.display = done ? "block" : "none";
+}
+
+function capture() {
+  const v = $("#video");
+  const vw = v.videoWidth || 640, vh = v.videoHeight || 480;
+  const aspect = HALF_W / HALF_H;
+  let sw = vw, sh = vw / aspect;
+  if (sh > vh) { sh = vh; sw = vh * aspect; }
+  const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+
+  const c = document.createElement("canvas");
+  c.width = HALF_W;
+  c.height = HALF_H;
+  const ctx = c.getContext("2d");
+  ctx.translate(HALF_W, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(v, sx, sy, sw, sh, 0, 0, HALF_W, HALF_H);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  grayscale(c);
+  return c.toDataURL("image/jpeg", 0.62);
+}
+
+function grayscale(canvas) {
+  const ctx = canvas.getContext("2d");
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const g = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+    d[i] = d[i + 1] = d[i + 2] = g;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function countdown(n) {
+  return new Promise((resolve) => {
+    const el = $("#countdown");
+    let k = n;
+    const paint = () => {
+      el.textContent = k;
+      el.style.animation = "none";
+      void el.offsetWidth;
+      el.style.animation = "pop .35s ease forwards";
+    };
+    el.style.opacity = "1";
+    paint();
+    const t = setInterval(() => {
+      k--;
+      if (k <= 0) {
+        clearInterval(t);
+        el.style.opacity = "0";
+        el.style.animation = "none";
+        resolve();
+      } else paint();
+    }, 850);
+  });
+}
+
+function flash() {
+  const f = $("#flash");
+  f.style.transition = "none";
+  f.style.opacity = "0.9";
+  requestAnimationFrame(() => {
+    f.style.transition = "opacity .45s ease";
+    f.style.opacity = "0";
+  });
+}
+
+async function takeFour() {
+  if (busy) return;
+  busy = true;
+  const btn = $("#btn-capture");
+  btn.disabled = true;
+  myShots = [null, null, null, null];
+  renderThumbs($("#thumbs"), myShots);
+  for (let i = 0; i < 4; i++) {
+    await countdown(3);
+    myShots[i] = capture();
+    flash();
+    renderThumbs($("#thumbs"), myShots);
+    await wait(650);
+  }
+  busy = false;
+  btn.disabled = false;
+  updateCaptureBtn();
+}
+
+// Lazy TTL cleanup: META/index maps sid -> createdAt (tiny, ids only).
+// On each new host session, delete expired sessions so storage never piles up.
+async function pruneOld() {
+  try {
+    const snap = await get(ref(db, `${META}/index`));
+    const idx = snap.val() || {};
+    const now = Date.now();
+    for (const [id, at] of Object.entries(idx)) {
+      if (now - (at || 0) > TTL_MS) {
+        await remove(ref(db, `${SESSIONS}/${id}`));
+        await update(ref(db, `${META}/index`), { [id]: null });
+      }
+    }
+  } catch (e) {
+    console.warn("Prune dilewati:", e);
+  }
+}
+
+function newId() {
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const b = new Uint8Array(6);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => A[x % A.length]).join("");
+}
+
+async function finish() {
+  if (busy) return;
+  busy = true;
+  const btn = $("#btn-capture");
+  btn.disabled = true;
+  btn.textContent = "Menyimpan…";
+  try {
+    if (role === "host") {
+      const id = newId();
+      await pruneOld();
+      await set(ref(db, `${SESSIONS}/${id}`), {
+        createdAt: Date.now(),
+        a: myShots,
+        done: false
+      });
+      await set(ref(db, `${META}/index/${id}`), Date.now());
+      sid = id;
+      try { localStorage.setItem(SID_KEY, id); } catch (e) {}
+      listen();
+      showWait();
+    } else {
+      await update(ref(db, `${SESSIONS}/${sid}`), {
+        b: myShots,
+        done: true,
+        finishedAt: Date.now()
+      });
+      // hasil ditampilkan lewat listener
+    }
+  } catch (e) {
+    console.error("Gagal menyimpan sesi:", e);
+    alert("Gagal menyimpan foto. Cek koneksi internet lalu coba lagi.");
+    btn.disabled = false;
+    updateCaptureBtn();
+  }
+  busy = false;
+}
+
+function showWait() {
+  stopCamera();
+  $("#link-input").value = `${location.origin}${location.pathname}?s=${sid}`;
+  renderThumbs($("#wait-thumbs"), myShots);
+  show("screen-wait");
+}
+
+function listen() {
+  if (listening || !sid) return;
+  listening = true;
+  onValue(ref(db, `${SESSIONS}/${sid}`), (snap) => {
+    const d = snap.val();
+    if (!d) {
+      if (role === "guest") {
+        $("#start-lead").textContent = "Sesi tidak ditemukan. Minta link baru ke pasanganmu.";
+        $("#start-hint").textContent = "";
+        $("#btn-start").disabled = true;
+        show("screen-start");
+      } else {
+        // sesi lama di perangkat ini sudah tidak ada
+        listening = false;
+        sid = "";
+        try { localStorage.removeItem(SID_KEY); } catch (e) {}
+      }
+      return;
+    }
+    if (d.done && Array.isArray(d.a) && Array.isArray(d.b)) {
+      showResult(d.a, d.b);
+    } else if (role === "host" && Array.isArray(d.a)) {
+      myShots = d.a;
+      if ($("#screen-wait").classList.contains("active")) {
+        renderThumbs($("#wait-thumbs"), myShots);
+      } else if (!resultShown) {
+        showWait();
+      }
+    }
+  }, (err) => console.error("Listener Firebase error:", err));
+}
+
+function loadImg(src) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    if (/^https?:/i.test(src)) im.crossOrigin = "anonymous";
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = src;
+  });
+}
+
+const pad2 = (n) => String(n).padStart(2, "0");
+function fmtDate(d) {
+  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${String(d.getFullYear()).slice(2)}`;
+}
+
+async function composeStrip(a, b) {
+  const c = document.createElement("canvas");
+  c.width = STRIP_W;
+  c.height = STRIP_H;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#FFFCF7";
+  ctx.fillRect(0, 0, STRIP_W, STRIP_H);
+
+  const [ia, ib] = await Promise.all([
+    Promise.all(a.slice(0, 4).map(loadImg)),
+    Promise.all(b.slice(0, 4).map(loadImg))
+  ]);
+
+  for (let r = 0; r < 4; r++) {
+    const y = PAD + r * (HALF_H + GAP);
+    ctx.drawImage(ia[r], PAD, y, HALF_W, HALF_H);
+    ctx.drawImage(ib[r], PAD + HALF_W + GAP, y, HALF_W, HALF_H);
+  }
+
+  const capY = PAD + 4 * HALF_H + 3 * GAP + CAP / 2;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#2A211E";
+  ctx.font = '600 27px "Playfair Display", Georgia, serif';
+  ctx.fillText("LDR PHOTOBOOTH", PAD, capY);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#7B6D68";
+  ctx.font = '500 18px "Plus Jakarta Sans", Arial, sans-serif';
+  ctx.fillText(fmtDate(new Date()), STRIP_W - PAD, capY);
+  return c;
+}
+
+async function showResult(a, b) {
+  if (resultShown) return;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length < 4 || b.length < 4) return;
+  resultShown = true;
+  stopCamera();
+  try {
+    const canvas = await composeStrip(a, b);
+    canvas.id = "strip";
+    const wrap = $("#strip-wrap");
+    wrap.innerHTML = "";
+    wrap.appendChild(canvas);
+    show("screen-result");
+  } catch (e) {
+    console.error("Gagal menyusun strip:", e);
+    resultShown = false;
+    alert("Gagal menggabungkan foto. Muat ulang halaman lalu coba lagi.");
+  }
+}
+
+$("#btn-start").addEventListener("click", startCamera);
+
+$("#btn-capture").addEventListener("click", () => {
+  if (busy) return;
+  if (myShots.every(Boolean)) finish();
+  else takeFour();
+});
+
+$("#btn-retake").addEventListener("click", () => {
+  if (busy) return;
+  myShots = [null, null, null, null];
+  renderThumbs($("#thumbs"), myShots);
+  updateCaptureBtn();
+});
+
+$("#btn-copy").addEventListener("click", async () => {
+  const val = $("#link-input").value;
+  try {
+    await navigator.clipboard.writeText(val);
+  } catch (e) {
+    $("#link-input").select();
+    document.execCommand("copy");
+  }
+  const b = $("#btn-copy");
+  b.textContent = "Tersalin";
+  setTimeout(() => { b.textContent = "Salin"; }, 1400);
+});
+
+$("#btn-download").addEventListener("click", () => {
+  const canvas = $("#strip");
+  if (!canvas) return;
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `photobooth-ldr-${sid || "foto"}.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, "image/jpeg", 0.92);
+});
+
+$("#btn-new").addEventListener("click", () => {
+  try { localStorage.removeItem(SID_KEY); } catch (e) {}
+  location.href = location.pathname;
+});
+
+setStartCopy();
+show("screen-start");
+if (sid) listen();
+
+// self-check: ?selftest=1
+if (params.get("selftest") === "1") {
+  const solid = (color) => {
+    const cv = document.createElement("canvas");
+    cv.width = HALF_W;
+    cv.height = HALF_H;
+    const x = cv.getContext("2d");
+    x.fillStyle = color;
+    x.fillRect(0, 0, HALF_W, HALF_H);
+    return cv.toDataURL("image/jpeg");
+  };
+  const arr = [0, 1, 2, 3].map(() => solid("#8a8a8a"));
+  composeStrip(arr, arr)
+    .then((cv) => {
+      const ok = cv.width === STRIP_W && cv.height === STRIP_H;
+      console.log(`[photobooth selftest] ${ok ? "PASS" : "FAIL"} ${cv.width}x${cv.height}`);
+    })
+    .catch((e) => console.error("[photobooth selftest] FAIL", e));
+}
+</script>
+</body>
+</html>
