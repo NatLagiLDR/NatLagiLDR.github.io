@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul Belajar Interaktif: Linear Algebra and Geometry (Ch. 1 - 7)</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- KaTeX CSS & JS for Crisp Mathematical Typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.55rem 0;
+      margin: 0.5rem 0;
+    }
+    .katex {
+      font-size: 1.04em;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- Top Mobile Header -->
+  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="flex items-center gap-2.5">
+      <button id="mobile-menu-btn" aria-label="Buka Navigasi" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-slate-700 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Modul Lengkap</span>
+        <h1 class="text-sm font-bold leading-tight">Linear Algebra & Geometry</h1>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="openFormulaModal()" title="Bank Rumus" class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300 text-xs font-bold">
+        ∑
+      </button>
+      <span id="mobile-score-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+        0/35
+      </span>
+      <button id="theme-toggle-mobile" aria-label="Ganti Tema" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+        <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="drawer-overlay" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <div class="min-h-screen flex">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-80 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 mb-2">
+            <span>∑</span> Edisi Lengkap • 90 Halaman
+          </div>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug">
+            Linear Algebra & Geometry
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ch. 1–7 • 21 Contoh • 35 Soal</p>
+        </div>
+        <button id="theme-toggle-desktop" title="Ubah Mode Gelap/Terang" class="hidden lg:flex p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-700 transition">
+          <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+      </div>
+
+      <!-- Global Progress Tracker -->
+      <div class="px-5 py-3 bg-slate-50/80 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+          <span class="text-slate-600 dark:text-slate-300">Progres Penguasaan Soal</span>
+          <span id="sidebar-progress-text" class="text-indigo-600 dark:text-indigo-400">0 / 35 Benar (0%)</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="sidebar-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search Filter -->
+      <div class="px-3 pt-3 pb-1">
+        <div class="relative">
+          <input
+            id="topic-search"
+            type="text"
+            placeholder="Cari topik/teorema (misal: Rank, QR)..."
+            oninput="handleSearchInput(this.value)"
+            class="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none transition"
+          />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1">
+        <!-- Populated dynamically via JS -->
+      </nav>
+
+      <!-- Footer Actions -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <button onclick="openFormulaModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-xs bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 transition">
+          <span class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-indigo-600 text-white flex items-center justify-center font-bold text-[11px]">∑</span>
+            Bank Rumus & Teorema Kunci
+          </span>
+          <span class="text-[11px] text-indigo-600 dark:text-indigo-400 font-bold">Buka</span>
+        </button>
+
+        <button id="btn-simulasi-nav" onclick="selectMode('simulasi')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-semibold text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20 hover:from-indigo-500 hover:to-violet-500 transition">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Ujian Simulasi Gabungan
+          </span>
+          <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-lg shrink-0">35 Soal</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8">
+      <div id="main-view"></div>
+    </main>
+  </div>
+
+  <!-- Modal: Bank Rumus & Teorema Kunci -->
+  <div id="formula-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-4xl max-h-[88vh] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/50">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Ringkasan Cepat Ujian</span>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Bank Rumus & Teorema Kunci (Chapter 1 – 7)</h3>
+        </div>
+        <button onclick="closeFormulaModal()" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-100 hover:text-rose-600 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="formula-modal-body" class="p-6 overflow-y-auto space-y-5 text-sm leading-relaxed">
+        <!-- Populated dynamically with KaTeX rendered -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA MODUL SUPER LENGKAP (Kurikulum David C. Lay Ch. 1 - 7 + 90 Hal Catatan)
+    // =========================================================================
+    const MODULES = [
+      {
+        id: "1",
+        shortTitle: "Chapter 1",
+        subtitle: "Sec 1.1 – 1.9",
+        title: "Chapter 1: Linear Equations & Linear Transformations",
+        keywords: "spl augmented matrix ero ref rref pivot basic free variable parametric span linear combination homogeneous independent transformation onto one-to-one rotation reflection",
+        sections: [
+          {
+            heading: "1. Sistem Persamaan Linear (SPL) & Eliminasi Gauss-Jordan (Sec 1.1 – 1.2)",
+            intuition: "Secara geometris di $\\mathbb{R}^2$ atau $\\mathbb{R}^3$, setiap persamaan linear merepresentasikan sebuah garis atau bidang. Menyelesaikan SPL berarti mencari titik potong bersama dari semua garis/bidang tersebut (bisa berupa 1 titik unik, tak hingga titik berupa garis/bidang irisan, atau tidak berpotongan sama sekali).",
+            bullets: [
+              "<strong>Augmented Matrix $[A \\mid \\mathbf{b}]$:</strong> Matriks koefisien $A$ yang digabungkan dengan vektor konstanta $\\mathbf{b}$.",
+              "<strong>Tiga Operasi Baris Elementer (ERO):</strong><br/>1) <em>Replacement:</em> $R_i + kR_j \\to R_i$ (mengganti baris dengan penjumlahan kelipatan baris lain).<br/>2) <em>Interchange:</em> $R_i \\leftrightarrow R_j$ (menukar posisi dua baris).<br/>3) <em>Scaling:</em> $kR_i \\to R_i$ dengan $k \\neq 0$ (mengalikan seluruh entri baris dengan konstanta tak-nol).",
+              "<strong>Row Echelon Form (REF) vs Reduced Row Echelon Form (RREF):</strong><br/>• <em>REF:</em> Semua baris nol di paling bawah; setiap <em>leading entry</em> (entri tak-nol pertama dari kiri) berada di sebelah kanan <em>leading entry</em> baris di atasnya; semua entri di bawah <em>leading entry</em> adalah $0$.<br/>• <em>RREF (Unik untuk setiap matriks!):</em> Memenuhi syarat REF, ditambah setiap <em>leading entry</em> bernilai $1$ (disebut <strong>pivot</strong>) dan menjadi satu-satunya entri tak-nol pada kolomnya.",
+              "<strong>Teorema Eksistensi & Ketunggalan (Existence & Uniqueness):</strong><br/>• <em>Konsisten:</em> SPL konsisten $\\iff$ kolom paling kanan $[A \\mid \\mathbf{b}]$ <strong>bukan</strong> kolom pivot (tidak ada baris berbentuk $[0\\ 0\\ \\cdots\\ 0 \\mid b]$ dengan $b \\neq 0$).<br/>• <em>Solusi Unik vs Tak Hingga:</em> Jika konsisten, solusi <strong>unik</strong> $\\iff$ tidak ada <em>free variable</em> (semua kolom $A$ adalah kolom pivot). Jika ada minimal satu <em>free variable</em>, terdapat <strong>tak hingga banyaknya solusi</strong>."
+            ],
+            pitfall: "Bentuk REF tidak unik (tergantung urutan ERO yang kamu pilih), tetapi bentuk RREF dari sebuah matriks bersifat <strong>100% UNIK</strong>. Jangan lupa menyederhanakan hingga RREF jika diminta bentuk parametrik!"
+          },
+          {
+            heading: "2. Persamaan Vektor, Span, & Persamaan Matriks $A\\mathbf{x} = \\mathbf{b}$ (Sec 1.3 – 1.4)",
+            intuition: "$\\text{Span}\\{\\mathbf{v}_1, \\dots, \\mathbf{v}_p\\}$ adalah himpunan seluruh titik yang bisa kamu jangkau jika kamu hanya boleh berjalan sepanjang arah vektor $\\mathbf{v}_1, \\dots, \\mathbf{v}_p$. Di $\\mathbb{R}^3$, span dari 1 vektor tak-nol adalah garis melalui titik asal; span dari 2 vektor tak-sejajar adalah bidang melalui titik asal.",
+            bullets: [
+              "<strong>Kombinasi Linear & Span:</strong> $\\mathbf{b} = c_1\\mathbf{v}_1 + c_2\\mathbf{v}_2 + \\cdots + c_p\\mathbf{v}_p$. Pertanyaan 'apakah $\\mathbf{b} \\in \\text{Span}\\{\\mathbf{v}_1, \\dots, \\mathbf{v}_p\\}$?' ekuivalen dengan mengecek apakah matriks augmented $[\\mathbf{v}_1\\ \\mathbf{v}_2\\ \\cdots\\ \\mathbf{v}_p \\mid \\mathbf{b}]$ <strong>konsisten</strong>.",
+              "<strong>Persamaan Matriks $A\\mathbf{x} = \\mathbf{b}$:</strong> Jika $A = [\\mathbf{a}_1\\ \\mathbf{a}_2\\ \\cdots\\ \\mathbf{a}_n]$ dan $\\mathbf{x} = [x_1, \\dots, x_n]^T$, maka: $$A\\mathbf{x} = x_1\\mathbf{a}_1 + x_2\\mathbf{a}_2 + \\cdots + x_n\\mathbf{a}_n$$",
+              "<strong>Teorema 4 (Kapan $A\\mathbf{x} = \\mathbf{b}$ konsisten untuk SEMUA $\\mathbf{b} \\in \\mathbb{R}^m$?):</strong> Keempat pernyataan berikut ekuivalen:<br/>1) Untuk setiap $\\mathbf{b} \\in \\mathbb{R}^m$, $A\\mathbf{x} = \\mathbf{b}$ punya solusi.<br/>2) Setiap $\\mathbf{b} \\in \\mathbb{R}^m$ adalah kombinasi linear kolom-kolom $A$.<br/>3) Kolom-kolom $A$ merentang (<em>span</em>) $\\mathbb{R}^m$.<br/>4) Matriks koefisien $A$ memiliki <strong>posisi pivot di setiap barisnya</strong> ($m$ pivot)."
+            ],
+            pitfall: "Hati-hati membedakan: mengecek konsistensi untuk <em>satu</em> $\\mathbf{b}$ tertentu menggunakan $[A \\mid \\mathbf{b}]$, sedangkan mengecek apakah kolom $A$ merentang seluruh $\\mathbb{R}^m$ cukup mereduksi matriks koefisien $A$ saja dan melihat apakah <strong>setiap baris punya pivot</strong>."
+          },
+          {
+            heading: "3. Sistem Homogen ($A\\mathbf{x} = \\mathbf{0}$) & Bentuk Vektor Parametrik (Sec 1.5)",
+            intuition: "Himpunan solusi sistem homogen $A\\mathbf{x} = \\mathbf{0}$ selalu melewati titik asal $\\mathbf{0}$. Sementara itu, himpunan solusi sistem non-homogen $A\\mathbf{x} = \\mathbf{b}$ hanyalah hasil pergeseran (translasi) sejajar dari himpunan solusi homogen sejauh vektor solusi khusus $\\mathbf{p}$.",
+            bullets: [
+              "<strong>Sistem Homogen $A\\mathbf{x} = \\mathbf{0}$:</strong> Selalu konsisten karena $\\mathbf{x} = \\mathbf{0}$ pasti memenuhi (disebut <em>solusi trivial</em>). Sistem ini memiliki <em>solusi nontrivial</em> $\\iff$ persamaan $A\\mathbf{x} = \\mathbf{0}$ memiliki minimal satu <strong>free variable</strong>.",
+              "<strong>Bentuk Vektor Parametrik:</strong> Tuliskan setiap <em>basic variable</em> dalam bentuk <em>free variable</em> (misal $x_3 = s, x_4 = t$), lalu pisahkan vektornya menjadi $\\mathbf{x} = s\\mathbf{u} + t\\mathbf{v}$.",
+              "<strong>Hubungan Solusi Non-Homogen ($A\\mathbf{x} = \\mathbf{b}$):</strong> Jika $\\mathbf{p}$ adalah satu solusi khusus dari $A\\mathbf{x} = \\mathbf{b}$, maka seluruh solusi $A\\mathbf{x} = \\mathbf{b}$ berbentuk: $$\\mathbf{x} = \\mathbf{p} + \\mathbf{v}_h$$ di mana $\\mathbf{v}_h$ adalah sembarang solusi dari sistem homogen $A\\mathbf{x} = \\mathbf{0}$."
+            ],
+            pitfall: "Jangan lupa menuliskan persamaan untuk <em>free variable</em> itu sendiri saat mengubah RREF ke bentuk parametrik (misalnya $x_3 = x_3$ adalah <em>free</em>), lalu faktorkan setiap variabel bebas keluar dari vektor!"
+          },
+          {
+            heading: "4. Linear Independence & Transformasi Linear $T: \\mathbb{R}^n \\to \\mathbb{R}^m$ (Sec 1.7 – 1.9)",
+            intuition: "Himpunan vektor dikatakan bebas linear jika tidak ada satu pun vektor yang 'mubazir' (bisa dibentuk dari kombinasi vektor lainnya). Sedangkan transformasi linear adalah fungsi yang memetakan garis lurus tetap menjadi garis lurus dan menjaga titik asal $T(\\mathbf{0}) = \\mathbf{0}$.",
+            bullets: [
+              "<strong>Definisi Kebebasan Linear:</strong> $\\{\\mathbf{v}_1, \\dots, \\mathbf{v}_p\\}$ bebas linear $\\iff x_1\\mathbf{v}_1 + \\cdots + x_p\\mathbf{v}_p = \\mathbf{0}$ <strong>hanya</strong> punya solusi trivial $x_1 = \\cdots = x_p = 0$ (tidak ada <em>free variable</em> pada $A\\mathbf{x}=\\mathbf{0}$).",
+              "<strong>Aturan Cepat Deteksi Bergantung Linear (<em>Linearly Dependent</em>):</strong><br/>• Jika memuat vektor nol $\\mathbf{0}$, himpunan pasti bergantung linear.<br/>• Untuk 2 vektor $\\{\\mathbf{v}_1, \\mathbf{v}_2\\}$: bergantung linear $\\iff$ salah satunya kelipatan skalar dari yang lain.<br/>• <strong>Teorema 8:</strong> Jika jumlah vektor lebih banyak daripada dimensi ruangnya ($p > n$ di $\\mathbb{R}^n$), himpunan tersebut <strong>PASTI bergantung linear</strong>.",
+              "<strong>Transformasi Linear $T: \\mathbb{R}^n \\to \\mathbb{R}^m$:</strong> Memenuhi $T(\\mathbf{u} + \\mathbf{v}) = T(\\mathbf{u}) + T(\\mathbf{v})$ dan $T(c\\mathbf{u}) = cT(\\mathbf{u})$ untuk semua $\\mathbf{u}, \\mathbf{v}$ dan skalar $c$.",
+              "<strong>Matriks Standar:</strong> Setiap transformasi linear $T: \\mathbb{R}^n \\to \\mathbb{R}^m$ dapat ditulis $T(\\mathbf{x}) = A\\mathbf{x}$ dengan: $$A = \\begin{bmatrix} T(\\mathbf{e}_1) & T(\\mathbf{e}_2) & \\cdots & T(\\mathbf{e}_n) \\end{bmatrix}$$",
+              "<strong>Transformasi Geometris Penting di $\\mathbb{R}^2$:</strong><br/>• Rotasi berlawanan arah jarum jam sebesar sudut $\\theta$: $A = \\begin{bmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{bmatrix}$.<br/>• Refleksi terhadap sumbu-$x$: $\\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$; terhadap sumbu-$y$: $\\begin{bmatrix} -1 & 0 \\\\ 0 & 1 \\end{bmatrix}$; terhadap garis $y = x$: $\\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}$.",
+              "<strong>Onto vs One-to-One (Teorema 11 & 12):</strong><br/>• $T$ <strong>onto</strong> (surjektif) $\\iff$ kolom $A$ merentang $\\mathbb{R}^m$ $\\iff$ <strong>setiap baris $A$ punya pivot</strong>.<br/>• $T$ <strong>one-to-one</strong> (injektif) $\\iff T(\\mathbf{x})=\\mathbf{0}$ hanya solusi trivial $\\iff$ kolom $A$ bebas linear $\\iff$ <strong>setiap kolom $A$ punya pivot</strong>."
+            ],
+            pitfall: "Ingat perbedaannya: <strong>Onto = pivot di setiap BARIS</strong> (mengisi seluruh kodomain $\\mathbb{R}^m$); <strong>One-to-One = pivot di setiap KOLOM</strong> (tidak ada <em>free variable</em> yang menyusutkan dua input berbeda ke output yang sama)."
+          }
+        ],
+        examples: [
+          {
+            difficulty: "Dasar",
+            header: "Contoh 1.1: Matriks Standar Transformasi Linear, Onto & One-to-One (Sec 1.9)",
+            problem: "Diberikan transformasi linear $T: \\mathbb{R}^2 \\to \\mathbb{R}^3$ dengan rumus: $$T\\left(\\begin{bmatrix} x_1 \\\\ x_2 \\end{bmatrix}\\right) = \\begin{bmatrix} 3x_1 + x_2 \\\\ 5x_1 + 7x_2 \\\\ x_1 + 3x_2 \\end{bmatrix}$$ Tentukan matriks standar $A$ dari $T$, lalu periksa apakah $T$ bersifat <em>one-to-one</em> dan <em>onto</em>!",
+            steps: [
+              {
+                title: "Langkah 1: Cari matriks standar $A = [T(\\mathbf{e}_1)\\ \\ T(\\mathbf{e}_2)]$",
+                content: "Substitusikan vektor basis standar $\\mathbf{e}_1 = \\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix}$ dan $\\mathbf{e}_2 = \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix}$ ke rumus $T$: $$T(\\mathbf{e}_1) = \\begin{bmatrix} 3(1)+0 \\\\ 5(1)+0 \\\\ 1+0 \\end{bmatrix} = \\begin{bmatrix} 3 \\\\ 5 \\\\ 1 \\end{bmatrix}, \\quad T(\\mathbf{e}_2) = \\begin{bmatrix} 0+1 \\\\ 0+7 \\\\ 0+3 \\end{bmatrix} = \\begin{bmatrix} 1 \\\\ 7 \\\\ 3 \\end{bmatrix}$$ Susun sebagai kolom-kolom matriks $A$: $$A = \\begin{bmatrix} 3 & 1 \\\\ 5 & 7 \\\\ 1 & 3 \\end{bmatrix} \\quad (\\text{ukuran } 3 \\times 2)$$"
+              },
+              {
+                title: "Langkah 2: Reduksi $A$ ke bentuk eselon baris (REF)",
+                content: "$$\\begin{bmatrix} 3 & 1 \\\\ 5 & 7 \\\\ 1 & 3 \\end{bmatrix} \\xrightarrow{R_1 \\leftrightarrow R_3} \\begin{bmatrix} 1 & 3 \\\\ 5 & 7 \\\\ 3 & 1 \\end{bmatrix} \\xrightarrow{\\substack{R_2 - 5R_1 \\\\ R_3 - 3R_1}} \\begin{bmatrix} 1 & 3 \\\\ 0 & -8 \\\\ 0 & -8 \\end{bmatrix} \\xrightarrow{R_3 - R_2} \\begin{bmatrix} 1 & 3 \\\\ 0 & -8 \\\\ 0 & 0 \\end{bmatrix}$$"
+              },
+              {
+                title: "Langkah 3: Analisis posisi pivot untuk One-to-One dan Onto",
+                content: "<ul class='list-disc pl-5 space-y-1'><li><strong>One-to-One:</strong> Matriks $A$ punya 2 kolom, dan keduanya (kolom 1 serta kolom 2) memiliki posisi pivot. Artinya kolom-kolom $A$ bebas linear $\\implies$ $T$ <strong>ONE-TO-ONE</strong>.</li><li><strong>Onto:</strong> Matriks $A$ punya 3 baris, tetapi baris ke-3 seluruhnya nol (tidak ada pivot di baris 3). Artinya kolom-kolom $A$ tidak merentang $\\mathbb{R}^3$ $\\implies$ $T$ <strong>TIDAK ONTO</strong>.</li></ul>"
+              }
+            ]
+          },
+          {
+            difficulty: "Menengah",
+            header: "Contoh 1.2: RREF & Bentuk Vektor Parametrik Solusi (Sec 1.5)",
+            problem: "Tentukan himpunan solusi umum dari sistem persamaan linear berikut dalam <strong>bentuk vektor parametrik</strong>: $$\\begin{aligned} x_1 + 3x_2 - 5x_3 + x_4 &= 4 \\\\ 2x_1 + 6x_2 - 8x_3 + 4x_4 &= 12 \\\\ -x_1 - 3x_2 + 7x_3 + x_4 &= 0 \\end{aligned}$$",
+            steps: [
+              {
+                title: "Langkah 1: Bentuk matriks augmented dan reduksi ke RREF",
+                content: "$$\\left[\\begin{array}{cccc|c} 1 & 3 & -5 & 1 & 4 \\\\ 2 & 6 & -8 & 4 & 12 \\\\ -1 & -3 & 7 & 1 & 0 \\end{array}\\right] \\xrightarrow{\\substack{R_2 - 2R_1 \\\\ R_3 + R_1}} \\left[\\begin{array}{cccc|c} 1 & 3 & -5 & 1 & 4 \\\\ 0 & 0 & 2 & 2 & 4 \\\\ 0 & 0 & 2 & 2 & 4 \\end{array}\\right] \\xrightarrow{\\substack{R_3 - R_2 \\\\ \\frac{1}{2}R_2}} \\left[\\begin{array}{cccc|c} 1 & 3 & -5 & 1 & 4 \\\\ 0 & 0 & 1 & 1 & 2 \\\\ 0 & 0 & 0 & 0 & 0 \\end{array}\\right]$$ Lanjutkan eliminasi ke atas ($R_1 + 5R_2 \\to R_1$) untuk memperoleh RREF: $$\\left[\\begin{array}{cccc|c} 1 & 3 & 0 & 6 & 14 \\\\ 0 & 0 & 1 & 1 & 2 \\\\ 0 & 0 & 0 & 0 & 0 \\end{array}\\right]$$"
+              },
+              {
+                title: "Langkah 2: Pisahkan Basic Variables dan Free Variables",
+                content: "Kolom pivot adalah kolom 1 dan kolom 3 $\\implies$ <em>basic variables</em>: $x_1, x_3$.<br/>Kolom non-pivot adalah kolom 2 dan kolom 4 $\\implies$ <em>free variables</em>: $x_2, x_4$.<br/>Persamaan dari RREF: $$\\begin{aligned} x_1 &= 14 - 3x_2 - 6x_4 \\\\ x_2 &= x_2 \\quad (\\text{free}) \\\\ x_3 &= 2 - x_4 \\\\ x_4 &= x_4 \\quad (\\text{free}) \\end{aligned}$$"
+              },
+              {
+                title: "Langkah 3: Susun dalam Bentuk Vektor Parametrik",
+                content: "$$\\mathbf{x} = \\begin{bmatrix} x_1 \\\\ x_2 \\\\ x_3 \\\\ x_4 \\end{bmatrix} = \\begin{bmatrix} 14 - 3x_2 - 6x_4 \\\\ x_2 \\\\ 2 - x_4 \\\\ x_4 \\end{bmatrix} = \\begin{bmatrix} 14 \\\\ 0 \\\\ 2 \\\\ 0 \\end{bmatrix} + x_2 \\begin{bmatrix} -3 \\\\ 1 \\\\ 0 \\\\ 0 \\end{bmatrix} + x_4 \\begin{bmatrix} -6 \\\\ 0 \\\\ -1 \\\\ 1 \\end{bmatrix}, \\quad (x_2, x_4 \\in \\mathbb{R})$$ Di sini $\\mathbf{p} = [14, 0, 2, 0]^T$ adalah solusi khusus, dan kombinasi linear dua vektor sisanya membentuk himpunan solusi homogen $A\\mathbf{x}=\\mathbf{0}$ (sebuah bidang 2D di $\\mathbb{R}^4$)."
+              }
+            ]
+          },
+          {
+            difficulty: "HOTS / Ujian",
+            header: "Contoh 1.3: Komposisi Transformasi Geometris di $\\mathbb{R}^2$ (Sec 1.8 – 1.9)",
+            problem: "Sebuah transformasi linear $T: \\mathbb{R}^2 \\to \\mathbb{R}^2$ memutar setiap titik di bidang sebesar $90^\\circ$ berlawanan arah jarum jam, kemudian mencerminkan hasilnya terhadap garis $y = x$.<br/>a) Tentukan matriks standar $A$ dari transformasi gabungan $T$.<br/>b) Hitung bayangan titik $\\mathbf{v} = \\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}$ dan identifikasi transformasi tunggal apakah $T$ sebenarnya!",
+            steps: [
+              {
+                title: "Langkah 1: Lacak bayangan basis standar $\\mathbf{e}_1$ dan $\\mathbf{e}_2$",
+                content: "<ul class='list-disc pl-5 space-y-1'><li><strong>Untuk $\\mathbf{e}_1 = \\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix}$:</strong> Diputar $90^\\circ$ CCW menjadi $\\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix}$. Lalu dicerminkan terhadap garis $y = x$ (menukar koordinat $x$ dan $y$) menjadi $T(\\mathbf{e}_1) = \\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix}$.</li><li><strong>Untuk $\\mathbf{e}_2 = \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix}$:</strong> Diputar $90^\\circ$ CCW menjadi $\\begin{bmatrix} -1 \\\\ 0 \\end{bmatrix}$. Lalu dicerminkan terhadap garis $y = x$ menjadi $T(\\mathbf{e}_2) = \\begin{bmatrix} 0 \\\\ -1 \\end{bmatrix}$.</li></ul>"
+              },
+              {
+                title: "Langkah 2: Bentuk matriks standar $A$ (atau via perkalian matriks)",
+                content: "Dengan menggabungkan $T(\\mathbf{e}_1)$ dan $T(\\mathbf{e}_2)$: $$A = \\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$$ (Cara alternatif lewat perkalian matriks: $A = A_{\\text{refleksi } y=x} \\cdot A_{\\text{rotasi } 90^\\circ} = \\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix} \\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix} = \\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$)."
+              },
+              {
+                title: "Langkah 3: Hitung $T(\\mathbf{v})$ dan interpretasi geometris",
+                content: "$$T(\\mathbf{v}) = A\\mathbf{v} = \\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix} \\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix} = \\begin{bmatrix} 3 \\\\ 2 \\end{bmatrix}$$ Matriks $\\begin{bmatrix} 1 & 0 \\\\ 0 & -1 \\end{bmatrix}$ membiarkan koordinat-$x$ tetap dan membalik tanda koordinat-$y$, sehingga komposisi ini ekuivalen dengan <strong>pencerminan (refleksi) terhadap sumbu-$x$</strong>!"
+              }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            id: "1.1",
+            question: "Matriks augmented $[A \\mid \\mathbf{b}]$ dari suatu SPL 3 persamaan 3 variabel direduksi menjadi: $$\\left[\\begin{array}{ccc|c} 1 & 2 & -1 & 4 \\\\ 0 & 1 & 3 & -2 \\\\ 0 & 0 & 0 & 5 \\end{array}\\right]$$ Berapa banyak solusi yang dimiliki SPL ini?",
+            hint: "Ketik: 0, 1, atau tak hingga",
+            chips: ["0", "1", "tak hingga"],
+            answers: ["0", "nol", "tidak ada", "inconsistent"],
+            explanation: "Baris terakhir menyatakan persamaan $0x_1 + 0x_2 + 0x_3 = 5$ atau $0 = 5$, yang merupakan kontradiksi! Jadi SPL inkonsisten (memiliki <strong>0 solusi</strong>)."
+          },
+          {
+            id: "1.2",
+            question: "Jika himpunan vektor $S = \\{\\mathbf{v}_1, \\mathbf{v}_2, \\mathbf{v}_3, \\mathbf{v}_4\\}$ berada di ruang $\\mathbb{R}^3$, apakah $S$ mungkin bebas linear (<em>linearly independent</em>)?",
+            hint: "Ketik: ya atau tidak",
+            chips: ["ya", "tidak"],
+            answers: ["tidak", "no", "tidak mungkin"],
+            explanation: "Menurut Teorema 8 (Sec 1.7), jika jumlah vektor $p > \\text{dimensi ruang } n$ ($4 > 3$), maka selalu ada minimal 1 <em>free variable</em> sehingga vektor-vektor tersebut <strong>PASTI bergantung linear</strong> (tidak mungkin bebas linear)."
+          },
+          {
+            id: "1.3",
+            question: "Diketahui $T: \\mathbb{R}^3 \\to \\mathbb{R}^2$ adalah transformasi linear dengan matriks standar $A$ berukuran $2 \\times 3$. Jika $A$ memiliki $2$ posisi pivot, apakah $T$ bersifat <em>onto</em>?",
+            hint: "Ketik: ya atau tidak",
+            chips: ["ya", "tidak"],
+            answers: ["ya", "yes"],
+            explanation: "$A$ berukuran $2 \\times 3$ ($2$ baris) dan memiliki $2$ pivot, artinya setiap baris memiliki pivot. Berdasarkan Teorema 12, kolom-kolom $A$ merentang $\\mathbb{R}^2$ sehingga $T$ bersifat <strong>onto</strong>."
+          },
+          {
+            id: "1.4",
+            question: "Untuk transformasi linear $T: \\mathbb{R}^3 \\to \\mathbb{R}^2$ pada soal sebelumnya (matriks standar $A$ berukuran $2 \\times 3$ dengan $2$ pivot), apakah $T$ bersifat <em>one-to-one</em>?",
+            hint: "Ketik: ya atau tidak",
+            chips: ["ya", "tidak"],
+            answers: ["tidak", "no"],
+            explanation: "$A$ memiliki $3$ kolom tetapi hanya $2$ pivot, sehingga pasti terdapat $3 - 2 = 1$ <em>free variable</em>. Artinya $T(\\mathbf{x})=\\mathbf{0}$ punya solusi nontrivial, sehingga $T$ <strong>tidak one-to-one</strong>."
+          },
+          {
+            id: "1.5",
+            question: "Tentukan nilai $h$ agar vektor $\\mathbf{y} = \\begin{bmatrix} 4 \\\\ h \\end{bmatrix}$ berada dalam $\\text{Span}\\left\\{ \\begin{bmatrix} 2 \\\\ -3 \\end{bmatrix} \\right\\}$!",
+            hint: "Ketik angkanya saja (misal -6)",
+            chips: ["-6", "6", "-2", "2"],
+            answers: ["-6", "-6.0"],
+            explanation: "$\\mathbf{y}$ berada di $\\text{Span}\\{\\mathbf{v}_1\\}$ jika $\\mathbf{y} = c\\mathbf{v}_1$. Dari baris pertama, $4 = 2c \\implies c = 2$. Maka $h = -3(2) = \\mathbf{-6}$."
+          }
+        ]
+      },
+      {
+        id: "2",
+        shortTitle: "Chapter 2",
+        subtitle: "Sec 2.1 – 2.3",
+        title: "Chapter 2: Matrix Algebra & Invertible Matrix Theorem",
+        keywords: "matrix multiplication transpose inverse gauss-jordan elementary matrix invertible matrix theorem imt",
+        sections: [
+          {
+            heading: "1. Operasi Matriks, Perkalian, & Transpose (Sec 2.1)",
+            intuition: "Perkalian matriks $AB$ sebenarnya adalah komposisi dua transformasi linear: menerapkan transformasi $B$ terlebih dahulu, lalu hasilnya ditransformasikan oleh $A$. Karena urutan melakukan dua tindakan geometris (misal: putar lalu geser vs geser lalu putar) menghasilkan posisi akhir berbeda, maka $AB \\neq BA$!",
+            bullets: [
+              "<strong>Syarat Ukuran & Entri:</strong> $A_{m \\times r} \\cdot B_{r \\times n} = C_{m \\times n}$, dengan $c_{ij} = \\sum_{k=1}^r a_{ik}b_{kj}$ (perkalian titik baris ke-$i$ dari $A$ dengan kolom ke-$j$ dari $B$).",
+              "<strong>Pandangan Kolom:</strong> Setiap kolom ke-$j$ dari $AB$ adalah $A\\mathbf{b}_j$ (kombinasi linear kolom-kolom $A$ dengan bobot kolom ke-$j$ dari $B$).",
+              "<strong>3 Peringatan Aljabar Matriks (Hukum Skalar yang Gagal!):</strong><br/>1) $AB \\neq BA$ secara umum (tidak komutatif).<br/>2) Jika $AB = AC$, kita <strong>tidak boleh</strong> mencoret $A$ sehingga $B = C$ (kecuali $A$ <em>invertible</em>).<br/>3) Jika $AB = 0$, tidak harus $A = 0$ atau $B = 0$.",
+              "<strong>Sifat Transpose:</strong> $(A^T)^T = A$, $(A + B)^T = A^T + B^T$, $(rA)^T = rA^T$, dan <strong>urutan berbalik</strong> pada perkalian: $$(AB)^T = B^T A^T$$"
+            ],
+            pitfall: "Kesalahan paling sering di ujian: menulis $(AB)^T = A^T B^T$ atau $(AB)^{-1} = A^{-1}B^{-1}$. Keduanya SALAH! Urutan perkalian wajib dibalik menjadi $B^T A^T$ dan $B^{-1} A^{-1}$."
+          },
+          {
+            heading: "2. Invers Matriks ($A^{-1}$) & Matriks Elementer (Sec 2.2)",
+            intuition: "Jika matriks $A$ merepresentasikan proses 'mengacak' atau merotasi vektor, maka $A^{-1}$ adalah proses 'memutar balik' agar kembali ke posisi semula. Hanya matriks persegi tanpa penyusutan dimensi ($\det A \\neq 0$) yang bisa dibalik.",
+            bullets: [
+              "<strong>Definisi:</strong> Matriks persegi $A_{n \\times n}$ dikatakan <em>invertible</em> (non-singular) jika terdapat matriks $A^{-1}$ sehingga $AA^{-1} = A^{-1}A = I_n$. Jika tidak ada, $A$ disebut <em>singular</em>.",
+              "<strong>Rumus Cepat $2 \\times 2$:</strong> Untuk $A = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}$, $A$ invertible $\\iff \\det(A) = ad - bc \\neq 0$, dengan: $$A^{-1} = \\frac{1}{ad - bc} \\begin{bmatrix} d & -b \\\\ -c & a \\end{bmatrix}$$",
+              "<strong>Menyelesaikan $A\\mathbf{x} = \\mathbf{b}$:</strong> Jika $A$ invertible, solusi uniknya adalah $\\mathbf{x} = A^{-1}\\mathbf{b}$.",
+              "<strong>Elementary Matrix ($E$):</strong> Diperoleh dengan melakukan <strong>satu</strong> ERO pada matriks identitas $I_n$. Melakukan ERO pada matriks $A$ sama dengan mengalikan $A$ dari <strong>sebelah kiri</strong> dengan $E$ ($EA$). Setiap matriks elementer selalu invertible!",
+              "<strong>Algoritma Gauss-Jordan untuk $A^{-1}$ ($n \\times n$):</strong> Bentuk matriks super-augmented $[A \\mid I_n]$ lalu reduksi ke RREF. Jika sisi kiri menjadi $I_n$, maka sisi kanan otomatis menjadi $A^{-1}$: $$[A \\mid I_n] \\sim [I_n \\mid A^{-1}]$$"
+            ],
+            pitfall: "Saat menyusun matriks elementer $E$, pastikan kamu menerapkan ERO pada $I_n$ <strong>tepat satu langkah saja</strong>. Jika dua langkah ERO digabung, itu adalah hasil kali dua matriks elementer $E_2 E_1$."
+          },
+          {
+            heading: "3. The Invertible Matrix Theorem / IMT (Sec 2.3)",
+            intuition: "IMT adalah 'jembatan emas' aljabar linear: untuk matriks persegi $A_{n \\times n}$, 12 sifat yang tampak berbeda (solusi unik, pivot lengkap, bebas linear, onto, invertible) semuanya saling terikat satu sama lain—jika satu benar, semuanya benar!",
+            bullets: [
+              "Untuk matriks persegi $A$ berukuran $n \\times n$, pernyataan-pernyataan berikut <strong>EKUIVALEN</strong>:",
+              "a) $A$ adalah matriks <em>invertible</em>.<br/>b) $A$ ekuivalen baris dengan matriks identitas $I_n$ ($\\text{RREF}(A) = I_n$).<br/>c) $A$ memiliki $n$ posisi pivot.<br/>d) Persamaan $A\\mathbf{x} = \\mathbf{0}$ hanya memiliki solusi trivial $\\mathbf{x} = \\mathbf{0}$.<br/>e) Kolom-kolom $A$ membentuk himpunan yang bebas linear.<br/>f) Transformasi linear $\\mathbf{x} \\mapsto A\\mathbf{x}$ bersifat <em>one-to-one</em>.<br/>g) Persamaan $A\\mathbf{x} = \\mathbf{b}$ konsisten untuk setiap $\\mathbf{b} \\in \\mathbb{R}^n$.<br/>h) Kolom-kolom $A$ merentang $\\mathbb{R}^n$ ($\\text{Col } A = \\mathbb{R}^n$).<br/>i) Transformasi linear $\\mathbf{x} \\mapsto A\\mathbf{x}$ bersifat <em>onto</em>.<br/>j) Terdapat matriks $C$ sehingga $CA = I_n$ (<em>left inverse</em>), dan matriks $D$ sehingga $AD = I_n$ (<em>right inverse</em>).<br/>k) $A^T$ juga merupakan matriks <em>invertible</em>."
+            ],
+            pitfall: "IMT <strong>HANYA BERLAKU UNTUK MATRIKS PERSEGI ($n \\times n$)</strong>! Jangan pernah menerapkan IMT pada matriks persegi panjang $m \\times n$ dengan $m \\neq n$."
+          }
+        ],
+        examples: [
+          {
+            difficulty: "Dasar",
+            header: "Contoh 2.1: Aljabar Matriks dengan Invers & Transpose (Sec 2.1 – 2.2)",
+            problem: "Diketahui $A = \\begin{bmatrix} 2 & 5 \\\\ -3 & -7 \\end{bmatrix}$, dan matriks $B, C$ berukuran $2 \\times 2$ yang invertible memenuhi persamaan: $$C^{-1}(A + X)^T B^{-1} = I_2$$ a) Tentukan $A^{-1}$.<br/>b) Nyatakan matriks $X$ dalam bentuk $A, B, C$!",
+            steps: [
+              {
+                title: "a) Menentukan $A^{-1}$ menggunakan rumus $2 \\times 2$",
+                content: "Hitung determinan: $$\\det(A) = (2)(-7) - (5)(-3) = -14 + 15 = 1 \\neq 0$$ Tukar diagonal utama dan negasikan diagonal samping: $$A^{-1} = \\frac{1}{1} \\begin{bmatrix} -7 & -5 \\\\ 3 & 2 \\end{bmatrix} = \\begin{bmatrix} -7 & -5 \\\\ 3 & 2 \\end{bmatrix}$$"
+              },
+              {
+                title: "b) Isolasi $(A + X)^T$ terlebih dahulu",
+                content: "Kalikan kedua ruas dari kiri dengan $C$ dan dari kanan dengan $B$: $$C \\cdot C^{-1}(A + X)^T B^{-1} \\cdot B = C I_2 B \\implies (A + X)^T = CB$$"
+              },
+              {
+                title: "c) Transpose kedua ruas untuk mendapatkan $X$",
+                content: "Ingat sifat $((M)^T)^T = M$ dan $(CB)^T = B^T C^T$: $$((A + X)^T)^T = (CB)^T \\implies A + X = B^T C^T \\implies X = B^T C^T - A$$"
+              }
+            ]
+          },
+          {
+            difficulty: "Menengah",
+            header: "Contoh 2.2: Menghitung Invers Matriks $3 \\times 3$ via Gauss-Jordan (Sec 2.2)",
+            problem: "Gunakan algoritma Gauss-Jordan $[A \\mid I_3] \\sim [I_3 \\mid A^{-1}]$ untuk menentukan invers dari matriks: $$A = \\begin{bmatrix} 0 & 1 & 2 \\\\ 1 & 0 & 3 \\\\ 4 & -3 & 8 \\end{bmatrix}$$",
+            steps: [
+              {
+                title: "Langkah 1: Susun $[A \\mid I_3]$ dan dapatkan pivot pertama",
+                content: "$$\\left[\\begin{array}{ccc|ccc} 0 & 1 & 2 & 1 & 0 & 0 \\\\ 1 & 0 & 3 & 0 & 1 & 0 \\\\ 4 & -3 & 8 & 0 & 0 & 1 \\end{array}\\right] \\xrightarrow{R_1 \\leftrightarrow R_2} \\left[\\begin{array}{ccc|ccc} 1 & 0 & 3 & 0 & 1 & 0 \\\\ 0 & 1 & 2 & 1 & 0 & 0 \\\\ 4 & -3 & 8 & 0 & 0 & 1 \\end{array}\\right]$$"
+              },
+              {
+                title: "Langkah 2: Nol-kan entri di bawah pivot kolom 1 & kolom 2",
+                content: "$$\\xrightarrow{R_3 - 4R_1} \\left[\\begin{array}{ccc|ccc} 1 & 0 & 3 & 0 & 1 & 0 \\\\ 0 & 1 & 2 & 1 & 0 & 0 \\\\ 0 & -3 & -4 & 0 & -4 & 1 \\end{array}\\right] \\xrightarrow{R_3 + 3R_2} \\left[\\begin{array}{ccc|ccc} 1 & 0 & 3 & 0 & 1 & 0 \\\\ 0 & 1 & 2 & 1 & 0 & 0 \\\\ 0 & 0 & 2 & 3 & -4 & 1 \\end{array}\\right]$$"
+              },
+              {
+                title: "Langkah 3: Skalakan $R_3$ lalu nol-kan entri di atas pivot kolom 3",
+                content: "$$\\xrightarrow{\\frac{1}{2}R_3} \\left[\\begin{array}{ccc|ccc} 1 & 0 & 3 & 0 & 1 & 0 \\\\ 0 & 1 & 2 & 1 & 0 & 0 \\\\ 0 & 0 & 1 & \\frac{3}{2} & -2 & \\frac{1}{2} \\end{array}\\right] \\xrightarrow{\\substack{R_1 - 3R_3 \\\\ R_2 - 2R_3}} \\left[\\begin{array}{ccc|ccc} 1 & 0 & 0 & -\\frac{9}{2} & 7 & -\\frac{3}{2} \\\\ 0 & 1 & 0 & -2 & 4 & -1 \\\\ 0 & 0 & 1 & \\frac{3}{2} & -2 & \\frac{1}{2} \\end{array}\\right]$$ Jadi, $A^{-1} = \\begin{bmatrix} -9/2 & 7 & -3/2 \\\\ -2 & 4 & -1 \\\\ 3/2 & -2 & 1/2 \\end{bmatrix}$."
+              }
+            ]
+          },
+          {
+            difficulty: "HOTS / Ujian",
+            header: "Contoh 2.3: Matriks Elementer & Aplikasi Invertible Matrix Theorem (Sec 2.2 – 2.3)",
+            problem: "a) Tentukan matriks elementer $E$ berukuran $3 \\times 3$ yang merepresentasikan operasi baris $R_3 - 5R_1 \\to R_3$, serta tentukan $E^{-1}$.<br/>b) Misalkan $A$ dan $B$ adalah matriks persegi $n \\times n$ sedemikian sehingga hasil perkalian $AB$ bersifat <em>invertible</em>. Buktikan menggunakan IMT bahwa $B$ juga harus <em>invertible</em>!",
+            steps: [
+              {
+                title: "a) Matriks Elementer $E$ dan Inversnya $E^{-1}$",
+                content: "Lakukan operasi $R_3 - 5R_1 \\to R_3$ pada $I_3$: $$E = \\begin{bmatrix} 1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ -5 & 0 & 1 \\end{bmatrix}$$ Operasi kebalikan dari mengurangi $5R_1$ adalah menambah $5R_1$ ($R_3 + 5R_1 \\to R_3$), sehingga: $$E^{-1} = \\begin{bmatrix} 1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 5 & 0 & 1 \\end{bmatrix}$$"
+              },
+              {
+                title: "b) Pembuktian $B$ Invertible menggunakan IMT",
+                content: "Kita akan membuktikan persamaan homogen $B\\mathbf{x} = \\mathbf{0}$ hanya punya solusi trivial:<br/>1. Misalkan $B\\mathbf{x} = \\mathbf{0}$ untuk suatu vektor $\\mathbf{x} \\in \\mathbb{R}^n$.<br/>2. Kalikan kedua ruas dari kiri dengan matriks $A$: $A(B\\mathbf{x}) = A\\mathbf{0} \\implies (AB)\\mathbf{x} = \\mathbf{0}$.<br/>3. Karena diketahui $AB$ invertible, menurut IMT persamaan $(AB)\\mathbf{x} = \\mathbf{0}$ hanya memiliki solusi trivial $\\mathbf{x} = \\mathbf{0}$.<br/>4. Karena setiap solusi $B\\mathbf{x} = \\mathbf{0}$ wajib bernilai $\\mathbf{x} = \\mathbf{0}$, maka berdasarkan IMT matriks persegi $B$ pasti <strong>invertible</strong>!"
+              }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            id: "2.1",
+            question: "Jika $A$ adalah matriks ukuran $3 \\times 5$ dan $B$ adalah matriks ukuran $5 \\times 2$, berapakah ukuran matriks hasil perkalian $(AB)^T$?",
+            hint: "Ketik format: baris x kolom, misal 3x2",
+            chips: ["2x3", "3x2", "5x5"],
+            answers: ["2x3", "2 x 3"],
+            explanation: "Perkalian $A_{3 \\times 5} B_{5 \\times 2}$ menghasilkan $AB$ berukuran $3 \\times 2$. Saat di-transpose menjadi $(AB)^T$, ukuran baris dan kolom bertukar menjadi <strong>$2 \\times 3$</strong>."
+          },
+          {
+            id: "2.2",
+            question: "Hitung determinan dari $A = \\begin{bmatrix} 4 & 3 \\\\ 2 & 2 \\end{bmatrix}$, lalu tentukan entri baris-1 kolom-1 dari $A^{-1}$!",
+            hint: "Ketik angkanya saja",
+            chips: ["1", "2", "-1", "0.5"],
+            answers: ["1", "1.0"],
+            explanation: "$\\det(A) = 4(2) - 3(2) = 8 - 6 = 2$. Maka $A^{-1} = \\frac{1}{2}\\begin{bmatrix} 2 & -3 \\\\ -2 & 4 \\end{bmatrix} = \\begin{bmatrix} 1 & -1.5 \\\\ -1 & 2 \\end{bmatrix}$. Entri $(1,1)$ adalah <strong>$1$</strong>."
+          },
+          {
+            id: "2.3",
+            question: "Diketahui $A$ adalah matriks $4 \\times 4$ dan persamaan $A\\mathbf{x} = \\mathbf{0}$ memiliki solusi nontrivial. Apakah $A^T$ invertible?",
+            hint: "Ketik: ya atau tidak",
+            chips: ["ya", "tidak"],
+            answers: ["tidak", "no"],
+            explanation: "Menurut <em>Invertible Matrix Theorem</em>, karena $A\\mathbf{x} = \\mathbf{0}$ punya solusi nontrivial, maka $A$ tidak invertible, sehingga $A^T$ juga <strong>tidak invertible</strong>."
+          },
+          {
+            id: "2.4",
+            question: "Jika $A$ dan $B$ adalah matriks invertible berukuran $n \\times n$, manakah bentuk sederhana yang benar untuk $(AB)^{-1}$?",
+            hint: "Ketik: B^-1 A^-1 atau A^-1 B^-1",
+            chips: ["B^-1 A^-1", "A^-1 B^-1"],
+            answers: ["b^-1 a^-1", "b^-1a^-1", "b^-1 * a^-1"],
+            explanation: "Sifat invers hasil kali matriks membalik urutan perkalian: $(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = AIA^{-1} = I_n$, sehingga $(AB)^{-1} = \\mathbf{B^{-1}A^{-1}}$."
+          },
+          {
+            id: "2.5",
+            question: "Matriks elementer $E$ diperoleh dari $I_3$ dengan menukar baris 1 dan baris 3 ($R_1 \\leftrightarrow R_3$). Berapakah hasil perkalian $E^2 = E \\cdot E$?",
+            hint: "Ketik: I_3 atau E",
+            chips: ["I_3", "E", "0"],
+            answers: ["i_3", "i3", "i"],
+            explanation: "Menukar dua baris sebanyak dua kali berturut-turut mengembalikan matriks ke susunan awalnya, sehingga $E^2 = \\mathbf{I_3}$ (matriks identitas $3 \\times 3$)."
+          }
+        ]
+      },
+      {
+        id: "3",
+        shortTitle: "Chapter 3",
+        subtitle: "Sec 3.1 – 3.3",
+        title: "Chapter 3: Determinants & Geometric Volume",
+        keywords: "determinant cofactor expansion sarrus cramer rule adjugate area parallelogram volume parallelepiped",
+        sections: [
+          {
+            heading: "1. Definisi, Ekspansi Kofaktor, & Matriks Segitiga (Sec 3.1)",
+            intuition: "Determinan adalah satu bilangan skalar tunggal yang merangkum informasi penting matriks persegi: apakah matriks tersebut bisa dibalik ($\\det A \\neq 0$), dan seberapa besar matriks tersebut memperbesar/memperkecil luas atau volume ruang.",
+            bullets: [
+              "<strong>Minor & Kofaktor $(i, j)$:</strong> $C_{ij} = (-1)^{i+j} \\det(A_{ij})$, dengan $A_{ij}$ submatriks $(n-1)\\times(n-1)$ setelah menghapus baris ke-$i$ dan kolom ke-$j$. Pola tanda $(-1)^{i+j}$ mengikuti papan catur dengan sudut kiri atas $+$.",
+              "<strong>Ekspansi Kofaktor:</strong> $\\det(A)$ dapat dihitung melewati baris ke-$i$ mana pun ($\\sum_{j=1}^n a_{ij}C_{ij}$) atau kolom ke-$j$ mana pun ($\\sum_{i=1}^n a_{ij}C_{ij}$). <em>Tips strategis:</em> selalu pilih baris atau kolom dengan angka $0$ terbanyak!",
+              "<strong>Matriks Segitiga (Atas, Bawah, atau Diagonal):</strong> $\\det(A) = a_{11} a_{22} \\cdots a_{nn}$ (hasil kali seluruh entri diagonal utamanya)."
+            ],
+            pitfall: "Aturan perkalian diagonal Sarrus <strong>HANYA BERLAKU UNTUK MATRIKS $3 \\times 3$</strong>! Jangan pernah memakai aturan Sarrus untuk matriks $4 \\times 4$ atau lebih besar—gunakan reduksi baris ERO atau ekspansi kofaktor."
+          },
+          {
+            heading: "2. Sifat Determinan & Pengaruh Operasi Baris (Sec 3.2)",
+            intuition: "Menggabungkan operasi baris elementer (untuk menciptakan banyak angka nol dalam satu kolom/baris) dengan ekspansi kofaktor adalah cara tercepat menghitung determinan matriks berukuran besar ($4 \\times 4$ ke atas).",
+            bullets: [
+              "<strong>P1 (Replacement: $R_i + kR_j \\to R_i$):</strong> $\\det(B) = \\det(A)$ (determinan <strong>tidak berubah</strong>).",
+              "<strong>P2 (Interchange: $R_i \\leftrightarrow R_j$):</strong> $\\det(B) = -\\det(A)$ (tanda determinan <strong>berbalik</strong>).",
+              "<strong>P3 (Scaling: $kR_i \\to R_i$):</strong> $\\det(B) = k \\cdot \\det(A)$ (determinan dikalikan $k$).",
+              "<strong>Kriteria Invertibility:</strong> $A$ invertible $\\iff \\det(A) \\neq 0$.",
+              "<strong>Sifat Perkalian, Transpose, Skalar & Invers:</strong><br/>• $\\det(AB) = \\det(A) \\cdot \\det(B)$<br/>• $\\det(A^T) = \\det(A)$<br/>• Untuk matriks $A_{n \\times n}$ dan skalar $k$: $$\\det(kA) = k^n \\det(A)$$<br/>• $\\det(A^{-1}) = \\dfrac{1}{\\det(A)}$"
+            ],
+            pitfall: "Perbedaan krusial: mengalikan <strong>satu baris</strong> dengan $k$ mengalikan determinan dengan $k$, tetapi mengalikan <strong>seluruh matriks</strong> $n \\times n$ ($kA$) berarti mengalikan <em>n</em> baris sekaligus sehingga determinan dikalikan $k^n$!"
+          },
+          {
+            heading: "3. Cramer's Rule, Adjugate, & Interpretasi Luas/Volume (Sec 3.3)",
+            intuition: "Secara geometris, nilai mutlak determinan $|\\det A|$ menyatakan faktor skala luas (di $\\mathbb{R}^2$) atau volume (di $\\mathbb{R}^3$) ketika ruang ditransformasikan oleh $T(\\mathbf{x}) = A\\mathbf{x}$. Jika $\\det A = 0$, seluruh ruang digepengkan menjadi garis atau bidang bervolume nol!",
+            bullets: [
+              "<strong>Cramer's Rule:</strong> Jika $A_{n \\times n}$ invertible, komponen ke-$i$ dari solusi unik $A\\mathbf{x} = \\mathbf{b}$ adalah: $$x_i = \\frac{\\det(A_i(\\mathbf{b}))}{\\det(A)}$$ di mana $A_i(\\mathbf{b})$ adalah matriks $A$ yang kolom ke-$i$-nya diganti oleh vektor $\\mathbf{b}$.",
+              "<strong>Rumus Adjugate untuk Invers:</strong> $A^{-1} = \\dfrac{1}{\\det(A)} \\text{adj}(A)$, di mana $\\text{adj}(A) = [C_{ij}]^T$ (transpose dari matriks kofaktor).",
+              "<strong>Luas & Volume Geometris:</strong><br/>• Di $\\mathbb{R}^2$: Luas jajargenjang yang dibentuk kolom-kolom $A_{2 \\times 2}$ adalah $|\\det(A)|$.<br/>• Di $\\mathbb{R}^3$: Volume balok jajar (<em>parallelepiped</em>) yang dibentuk kolom-kolom $A_{3 \\times 3}$ adalah $|\\det(A)|$.<br/>• <strong>Teorema 10 (Transformasi Daerah $S$):</strong> Jika $T(\\mathbf{x}) = A\\mathbf{x}$, maka $\\text{Luas/Vol}(T(S)) = |\\det(A)| \\cdot \\text{Luas/Vol}(S)$."
+            ],
+            pitfall: "Saat membentuk matriks adjugate $\\text{adj}(A)$, jangan lupa melakukan <strong>transpose</strong> pada matriks kofaktornya ($(\\text{adj } A)_{ij} = C_{ji}$), dan jangan lupa tanda mutlak $|\\det A|$ saat menghitung luas atau volume!"
+          }
+        ],
+        examples: [
+          {
+            difficulty: "Dasar",
+            header: "Contoh 3.1: Menghitung Determinan $3 \\times 3$ via Operasi Baris (Sec 3.2)",
+            problem: "Hitung $\\det(A)$ menggunakan kombinasi operasi baris elementer untuk: $$A = \\begin{bmatrix} 3 & -6 & 9 \\\\ -2 & 7 & -2 \\\\ 0 & 1 & 5 \\end{bmatrix}$$",
+            steps: [
+              {
+                title: "1. Keluarkan faktor $3$ dari baris pertama (Sifat P3)",
+                content: "$$\\det(A) = 3 \\begin{vmatrix} 1 & -2 & 3 \\\\ -2 & 7 & -2 \\\\ 0 & 1 & 5 \\end{vmatrix}$$"
+              },
+              {
+                title: "2. Lakukan $R_2 + 2R_1 \\to R_2$ dan tukar $R_2 \\leftrightarrow R_3$",
+                content: "$$\\det(A) = 3 \\begin{vmatrix} 1 & -2 & 3 \\\\ 0 & 3 & 4 \\\\ 0 & 1 & 5 \\end{vmatrix} = -3 \\begin{vmatrix} 1 & -2 & 3 \\\\ 0 & 1 & 5 \\\\ 0 & 3 & 4 \\end{vmatrix}$$ (Menukar $R_2$ dan $R_3$ memunculkan tanda negatif menurut Sifat P2)."
+              },
+              {
+                title: "3. Lakukan $R_3 - 3R_2 \\to R_3$ dan kalikan diagonal utama",
+                content: "$$\\det(A) = -3 \\begin{vmatrix} 1 & -2 & 3 \\\\ 0 & 1 & 5 \\\\ 0 & 0 & -11 \\end{vmatrix} = -3 \\cdot (1 \\cdot 1 \\cdot (-11)) = 33$$"
+              }
+            ]
+          },
+          {
+            difficulty: "Menengah",
+            header: "Contoh 3.2: Determinan Matriks $4 \\times 4$ & Parameter Invertibility (Sec 3.1 – 3.2)",
+            problem: "Tentukan semua nilai konstanta $k$ agar matriks berikut bersifat <strong>invertible</strong>: $$A = \\begin{bmatrix} 1 & 2 & 0 & -1 \\\\ 0 & k & 3 & 2 \\\\ 2 & 4 & 1 & 0 \\\\ 0 & 0 & 2 & k \\end{bmatrix}$$",
+            steps: [
+              {
+                title: "Langkah 1: Buat kolom pertama memiliki tiga angka nol via $R_3 - 2R_1 \\to R_3$",
+                content: "$$\\det(A) = \\begin{vmatrix} 1 & 2 & 0 & -1 \\\\ 0 & k & 3 & 2 \\\\ 0 & 0 & 1 & 2 \\\\ 0 & 0 & 2 & k \\end{vmatrix}$$"
+              },
+              {
+                title: "Langkah 2: Ekspansi kofaktor sepanjang kolom 1",
+                content: "Karena hanya entri $(1,1)$ yang tak-nol pada kolom 1 ($C_{11} = (-1)^{1+1} M_{11}$): $$\\det(A) = 1 \\cdot \\begin{vmatrix} k & 3 & 2 \\\\ 0 & 1 & 2 \\\\ 0 & 2 & k \\end{vmatrix}$$"
+              },
+              {
+                title: "Langkah 3: Ekspansi kolom 1 sekali lagi & cari syarat $\\det(A) \\neq 0$",
+                content: "$$\\det(A) = k \\cdot \\begin{vmatrix} 1 & 2 \\\\ 2 & k \\end{vmatrix} = k(k - 4)$$ Matriks $A$ bersifat invertible $\\iff \\det(A) \\neq 0 \\iff k(k - 4) \\neq 0$, yaitu untuk semua bilangan real <strong>$k \\neq 0$ dan $k \\neq 4$</strong>."
+              }
+            ]
+          },
+          {
+            difficulty: "HOTS / Ujian",
+            header: "Contoh 3.3: Luas Segitiga, Transformasi Linear, & Cramer's Rule (Sec 3.3)",
+            problem: "a) Sebuah elips $S$ di $\\mathbb{R}^2$ memiliki luas $12\\pi$ satuan luas. Jika $S$ ditransformasikan oleh $T(\\mathbf{x}) = A\\mathbf{x}$ dengan $A = \\begin{bmatrix} 3 & -2 \\\\ 1 & 4 \\end{bmatrix}$, berapakah luas daerah bayangan $T(S)$?<br/>b) Gunakan <strong>Cramer's Rule</strong> untuk mencari nilai $x_2$ saja dari sistem $\\begin{cases} 3x_1 - 2x_2 = 7 \\\\ x_1 + 4x_2 = -7 \\end{cases}$!",
+            steps: [
+              {
+                title: "a) Menghitung luas bayangan $T(S)$ via $|\\det A|$",
+                content: "Hitung determinan matriks transformasi $A$: $$\\det(A) = (3)(4) - (-2)(1) = 12 + 2 = 14$$ Berdasarkan Teorema 10: $$\\text{Luas}(T(S)) = |\\det(A)| \\cdot \\text{Luas}(S) = |14| \\cdot 12\\pi = 168\\pi \\text{ satuan luas}$$"
+              },
+              {
+                title: "b) Menyelesaikan $x_2$ dengan Cramer's Rule",
+                content: "Matriks koefisien sistem ini adalah $A = \\begin{bmatrix} 3 & -2 \\\\ 1 & 4 \\end{bmatrix}$ dengan $\\det(A) = 14$, dan vektor konstanta $\\mathbf{b} = \\begin{bmatrix} 7 \\\\ -7 \\end{bmatrix}$.<br/>Ganti <strong>kolom ke-2</strong> dari $A$ dengan $\\mathbf{b}$ untuk membentuk $A_2(\\mathbf{b})$: $$A_2(\\mathbf{b}) = \\begin{bmatrix} 3 & 7 \\\\ 1 & -7 \\end{bmatrix} \\implies \\det(A_2(\\mathbf{b})) = (3)(-7) - (7)(1) = -21 - 7 = -28$$ Maka: $$x_2 = \\frac{\\det(A_2(\\mathbf{b}))}{\\det(A)} = \\frac{-28}{14} = -2$$"
+              }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            id: "3.1",
+            question: "Diketahui $A$ adalah matriks ukuran $3 \\times 3$ dengan $\\det(A) = 4$. Berapakah nilai dari $\\det(2A)$?",
+            hint: "Ketik angkanya saja",
+            chips: ["8", "16", "24", "32"],
+            answers: ["32"],
+            explanation: "Gunakan sifat $\\det(kA) = k^n \\det(A)$. Karena ukuran $n = 3$ dan skalar $k = 2$, maka $\\det(2A) = 2^3 \\cdot 4 = 8 \\cdot 4 = \\mathbf{32}$."
+          },
+          {
+            id: "3.2",
+            question: "Matriks $A$ berukuran $4 \\times 4$ memiliki $\\det(A) = -5$. Jika $B$ diperoleh dari $A$ dengan menukar baris $1$ dan baris $3$, lalu mengalikan baris $2$ dengan $3$, berapakah $\\det(B)$?",
+            hint: "Ketik angkanya saja",
+            chips: ["-15", "15", "-405", "405"],
+            answers: ["15"],
+            explanation: "Menukar 2 baris membalik tanda: $(-1)(-5) = 5$. Mengalikan 1 baris dengan $3$ mengalikan determinan dengan $3$: $3 \\times 5 = \\mathbf{15}$."
+          },
+          {
+            id: "3.3",
+            question: "Jika $\\det(A) = 3$ dan $\\det(B) = -2$ untuk matriks $3 \\times 3$, berapakah $\\det(A^T B^{-1})$?",
+            hint: "Ketik dalam bentuk desimal atau pecahan, misal -1.5 atau -3/2",
+            chips: ["-1.5", "-3/2", "-6", "1.5"],
+            answers: ["-1.5", "-3/2"],
+            explanation: "$\\det(A^T B^{-1}) = \\det(A^T) \\cdot \\det(B^{-1}) = \\det(A) \\cdot \\dfrac{1}{\\det(B)} = 3 \\cdot \\dfrac{1}{-2} = -\\dfrac{3}{2} = \\mathbf{-1.5}$."
+          },
+          {
+            id: "3.4",
+            question: "Berapakah luas jajargenjang di $\\mathbb{R}^2$ yang dibentuk oleh vektor $\\mathbf{u} = \\begin{bmatrix} 4 \\\\ 1 \\end{bmatrix}$ dan $\\mathbf{v} = \\begin{bmatrix} 2 \\\\ 5 \\end{bmatrix}$?",
+            hint: "Ketik angkanya saja",
+            chips: ["18", "22", "9", "20"],
+            answers: ["18", "18.0"],
+            explanation: "Luas jajargenjang $= |\\det\\begin{bmatrix} 4 & 2 \\\\ 1 & 5 \\end{bmatrix}| = |(4)(5) - (2)(1)| = |20 - 2| = \\mathbf{18}$."
+          },
+          {
+            id: "3.5",
+            question: "Diketahui matriks persegi $A$ memenuhi persamaan $A^2 = I_n$. Berapakah nilai-nilai yang mungkin untuk $\\det(A)$?",
+            hint: "Ketik: 1 atau -1",
+            chips: ["1 atau -1", "hanya 1", "0 atau 1"],
+            answers: ["1 atau -1", "1 dan -1", "+-1", "1, -1"],
+            explanation: "$\\det(A^2) = \\det(I_n) \\implies (\\det A)^2 = 1 \\implies \\det(A) = \\mathbf{1 \\text{ atau } -1}$."
+          }
+        ]
+      },
+      {
+        id: "4",
+        shortTitle: "Chapter 4",
+        subtitle: "Sec 4.1 – 4.7",
+        title: "Chapter 4: Vector Spaces, Subspaces, Basis, Dimension & Rank",
+        keywords: "vector space subspace null space column space row space basis dimension rank theorem coordinate change of basis isomorphism",
+        sections: [
+          {
+            heading: "1. Ruang Vektor & Uji 3 Syarat Subspace (Sec 4.1 – 4.2)",
+            intuition: "Ruang vektor bukan hanya panah di $\\mathbb{R}^n$—himpunan polinomial $\\mathbb{P}_n$, matriks $M_{m \\times n}$, dan fungsi kontinu juga merupakan ruang vektor! Sebuah <em>subspace</em> adalah 'ruang vektor mini' di dalam ruang vektor besar yang tetap tertutup di bawah operasi penjumlahan dan perkalian skalar.",
+            bullets: [
+              "<strong>Uji 3 Syarat Subspace:</strong> Himpunan bagian $H \\subseteq V$ adalah subspace dari $V$ $\\iff$:<br/>1) <strong>Vektor nol ada di $H$:</strong> $\\mathbf{0} \\in H$ (tes tercepat untuk menggugurkan himpunan yang bukan subspace!).<br/>2) <strong>Tertutup terhadap penjumlahan:</strong> Jika $\\mathbf{u}, \\mathbf{v} \\in H$, maka $\\mathbf{u} + \\mathbf{v} \\in H$.<br/>3) <strong>Tertutup terhadap perkalian skalar:</strong> Jika $\\mathbf{u} \\in H$ dan $c \\in \\mathbb{R}$, maka $c\\mathbf{u} \\in H$.",
+              "<strong>Tiga Subspace Fundamental Matriks $A_{m \\times n}$:</strong><br/>• <strong>Null Space ($\\text{Nul } A$):</strong> $\\{\\mathbf{x} \\in \\mathbb{R}^n : A\\mathbf{x} = \\mathbf{0}\\}$ (subspace dari $\\mathbb{R}^n$, dimensi kolom).<br/>• <strong>Column Space ($\\text{Col } A$):</strong> $\\text{Span}\\{\\text{kolom-kolom } A\\}$ (subspace dari $\\mathbb{R}^m$, dimensi baris).<br/>• <strong>Row Space ($\\text{Row } A$):</strong> $\\text{Span}\\{\\text{baris-baris } A\\} = \\text{Col}(A^T)$ (subspace dari $\\mathbb{R}^n$)."
+            ],
+            pitfall: "Hati-hati menentukan ruang induknya untuk matriks $A_{m \\times n}$! $\\text{Nul } A$ dan $\\text{Row } A$ berada di <strong>$\\mathbb{R}^n$</strong> (sebanyak jumlah kolom), sedangkan $\\text{Col } A$ berada di <strong>$\\mathbb{R}^m$</strong> (sebanyak jumlah baris)."
+          },
+          {
+            heading: "2. Basis & Cara Mengambil Basis $\\text{Nul } A$, $\\text{Col } A$, $\\text{Row } A$ (Sec 4.3)",
+            intuition: "Basis adalah himpunan vektor pembangun yang 'paling hemat' (bebas linear) namun sanggup menjangkau seluruh ruang ($\\text{Span } \\mathcal{B} = V$). Di ruang berdimensi $n$, setiap basis selalu memiliki tepat $n$ vektor.",
+            bullets: [
+              "<strong>Definisi Basis:</strong> Himpunan $\\mathcal{B} = \\{\\mathbf{b}_1, \\dots, \\mathbf{b}_p\\}$ adalah basis untuk subspace $H$ jika: (1) $\\mathcal{B}$ bebas linear, dan (2) $\\text{Span } \\mathcal{B} = H$.",
+              "<strong>Algoritma Menentukan Basis Tiga Subspace Utama:</strong><br/>1) <strong>Basis $\\text{Nul } A$:</strong> Selesaikan $A\\mathbf{x} = \\mathbf{0}$ dalam bentuk vektor parametrik $\\mathbf{x} = s\\mathbf{u} + t\\mathbf{v}$. Vektor-vektor arah $\\{\\mathbf{u}, \\mathbf{v}\\}$ adalah basis $\\text{Nul } A$.<br/>2) <strong>Basis $\\text{Col } A$:</strong> Reduksi $A$ ke REF/RREF untuk menemukan posisi kolom pivot, lalu ambil <strong>KOLOM PIVOT DARI MATRIKS ASLI $A$</strong>.<br/>3) <strong>Basis $\\text{Row } A$:</strong> Ambil <strong>baris-baris tak-nol dari bentuk eselon baris (REF/RREF)</strong>."
+            ],
+            pitfall: "<strong>JEBAKAN UJIAN TERBESAR DI CHAPTER 4:</strong> Operasi baris elementer <em>mengubah</em> ruang kolom! Jadi untuk Basis $\\text{Col } A$, <strong>JANGAN PERNAH</strong> mengambil kolom dari matriks RREF—kamu wajib mengambil kolom yang bersesuaian dari <strong>matriks asli $A$</strong>!"
+          },
+          {
+            heading: "3. Sistem Koordinat, Isomorfisma, Dimensi & Rank Theorem (Sec 4.4 – 4.7)",
+            intuition: "Koordinat $[\\mathbf{x}]_{\\mathcal{B}}$ adalah 'alamat unik' sebuah vektor relatif terhadap penggaris/sumbu miring $\\mathcal{B}$. Melalui koordinat, polinomial berderajat $n$ dapat diperlakukan persis sama seperti vektor kolom di $\\mathbb{R}^{n+1}$!",
+            bullets: [
+              "<strong>Vektor Koordinat & Matriks Perubahan Koordinat:</strong> Jika $\\mathcal{B} = \\{\\mathbf{b}_1, \\dots, \\mathbf{b}_n\\}$ dan $\\mathbf{x} = c_1\\mathbf{b}_1 + \\cdots + c_n\\mathbf{b}_n$, maka $[\\mathbf{x}]_{\\mathcal{B}} = [c_1, \\dots, c_n]^T$. Dengan $P_{\\mathcal{B}} = [\\mathbf{b}_1\\ \\cdots\\ \\mathbf{b}_n]$, berlaku: $$\\mathbf{x} = P_{\\mathcal{B}}[\\mathbf{x}]_{\\mathcal{B}} \\quad \\text{dan} \\quad [\\mathbf{x}]_{\\mathcal{B}} = P_{\\mathcal{B}}^{-1}\\mathbf{x}$$",
+              "<strong>Isomorfisma $\\mathbb{P}_n \\cong \\mathbb{R}^{n+1}$:</strong> Polinomial $p(t) = a_0 + a_1 t + \\cdots + a_n t^n$ dipetakan ke $[a_0, a_1, \\dots, a_n]^T \\in \\mathbb{R}^{n+1}$.",
+              "<strong>Dimensi Ruang Standar:</strong> $\\dim(\\mathbb{R}^n) = n$, $\\dim(\\mathbb{P}_n) = n + 1$, dan $\\dim(M_{m \\times n}) = m \\cdot n$.",
+              "<strong>THE RANK THEOREM (Teorema 14):</strong> Untuk matriks $A$ berukuran $m \\times n$: $$\\text{rank}(A) = \\dim(\\text{Col } A) = \\dim(\\text{Row } A) = \\text{jumlah pivot}$$ $$\\text{rank}(A) + \\dim(\\text{Nul } A) = n \\quad (\\text{jumlah kolom } A)$$",
+              "<strong>Change of Basis ($\mathcal{B} \\to \\mathcal{C}$):</strong> Matriks transisi $P_{\\mathcal{C} \\leftarrow \\mathcal{B}}$ memenuhi $[\\mathbf{x}]_{\\mathcal{C}} = P_{\\mathcal{C} \\leftarrow \\mathcal{B}}[\\mathbf{x}]_{\\mathcal{B}}$, dan dihitung lewat reduksi baris: $$[P_{\\mathcal{C}} \\mid P_{\\mathcal{B}}] \\sim [I_n \\mid P_{\\mathcal{C} \\leftarrow \\mathcal{B}}]$$"
+            ],
+            pitfall: "Ingat urutan pada matriks perubahan basis: untuk mengubah koordinat <strong>dari $\\mathcal{B}$ ke $\\mathcal{C}$</strong> ($P_{\\mathcal{C} \\leftarrow \\mathcal{B}}$), letakkan basis tujuan $\\mathcal{C}$ di sebelah <strong>kiri</strong> dan basis asal $\\mathcal{B}$ di sebelah <strong>kanan</strong>: $[P_{\\mathcal{C}} \\mid P_{\\mathcal{B}}]$."
+          }
+        ],
+        examples: [
+          {
+            difficulty: "Dasar",
+            header: "Contoh 4.1: Menentukan Basis $\\text{Col } A$, $\\text{Row } A$, $\\text{Nul } A$ & Rank Theorem (Sec 4.5 – 4.6)",
+            problem: "Diketahui matriks $A$ berukuran $4 \\times 5$ dan bentuk eselon barisnya $B$: $$A = \\begin{bmatrix} 1 & 3 & -5 & 1 & 5 \\\\ 2 & 7 & -12 & 4 & 3 \\\\ -1 & -2 & 3 & -5 & 15 \\\\ 3 & 10 & -17 & 1 & 28 \\end{bmatrix} \\sim B = \\begin{bmatrix} 1 & 3 & -5 & 1 & 5 \\\\ 0 & 1 & -2 & 2 & -7 \\\\ 0 & 0 & 0 & -4 & 20 \\\\ 0 & 0 & 0 & 0 & 0 \\end{bmatrix}$$ Tentukan basis dan dimensi untuk $\\text{Col } A$, $\\text{Row } A$, dan $\\text{Nul } A$, lalu verifikasi Rank Theorem!",
+            steps: [
+              {
+                title: "1. Basis & Dimensi $\\text{Col } A$",
+                content: "Posisi pivot pada $B$ ada di <strong>kolom 1, kolom 2, dan kolom 4</strong> ($3$ pivot). Ambil kolom 1, 2, dan 4 <strong>dari matriks asli $A$</strong>: $$\\text{Basis Col } A = \\left\\{ \\begin{bmatrix} 1 \\\\ 2 \\\\ -1 \\\\ 3 \\end{bmatrix}, \\begin{bmatrix} 3 \\\\ 7 \\\\ -2 \\\\ 10 \\end{bmatrix}, \\begin{bmatrix} 1 \\\\ 4 \\\\ -5 \\\\ 1 \\end{bmatrix} \\right\\}, \\quad \\text{rank}(A) = \\dim(\\text{Col } A) = 3$$"
+              },
+              {
+                title: "2. Basis & Dimensi $\\text{Row } A$",
+                content: "Ambil 3 baris tak-nol dari matriks eselon $B$: $$\\text{Basis Row } A = \\left\\{ \\begin{bmatrix} 1 \\\\ 3 \\\\ -5 \\\\ 1 \\\\ 5 \\end{bmatrix}, \\begin{bmatrix} 0 \\\\ 1 \\\\ -2 \\\\ 2 \\\\ -7 \\end{bmatrix}, \\begin{bmatrix} 0 \\\\ 0 \\\\ 0 \\\\ -4 \\\\ 20 \\end{bmatrix} \\right\\}, \\quad \\dim(\\text{Row } A) = 3$$"
+              },
+              {
+                title: "3. Basis & Dimensi $\\text{Nul } A$ serta Verifikasi Rank Theorem",
+                content: "Reduksi $B$ ke RREF untuk menyelesaikan $A\\mathbf{x} = \\mathbf{0}$: $$B \\sim \\begin{bmatrix} 1 & 0 & 1 & 0 & 31 \\\\ 0 & 1 & -2 & 0 & 3 \\\\ 0 & 0 & 0 & 1 & -5 \\\\ 0 & 0 & 0 & 0 & 0 \\end{bmatrix} \\implies \\begin{cases} x_1 = -x_3 - 31x_5 \\\\ x_2 = 2x_3 - 3x_5 \\\\ x_4 = 5x_5 \\end{cases}$$ Maka $\\text{Basis Nul } A = \\left\\{ \\begin{bmatrix} -1 \\\\ 2 \\\\ 1 \\\\ 0 \\\\ 0 \\end{bmatrix}, \\begin{bmatrix} -31 \\\\ -3 \\\\ 0 \\\\ 5 \\\\ 1 \\end{bmatrix} \\right\\}$ dan $\\dim(\\text{Nul } A) = 2$.<br/><strong>Verifikasi Rank Theorem:</strong> $\\text{rank}(A) + \\dim(\\text{Nul } A) = 3 + 2 = 5 = n$ (jumlah kolom $A$). Terbukti!"
+              }
+            ]
+          },
+          {
+            difficulty: "Menengah",
+            header: "Contoh 4.2: Isomorfisma & Vektor Koordinat di Ruang Polinomial $\\mathbb{P}_2$ (Sec 4.4)",
+            problem: "Diketahui $\\mathcal{B} = \\{1 + t^2,\\; t + t^2,\\; 1 + 2t + t^2\\}$ adalah basis untuk ruang polinomial $\\mathbb{P}_2$. Tentukan vektor koordinat $[p]_{\\mathcal{B}}$ dari polinomial $p(t) = 1 + 4t + 7t^2$!",
+            steps: [
+              {
+                title: "Langkah 1: Petakan polinomial di $\\mathbb{P}_2$ ke $\\mathbb{R}^3$ via basis standar $\\{1, t, t^2\\}$",
+                content: "$$\\mathbf{b}_1 = \\begin{bmatrix} 1 \\\\ 0 \\\\ 1 \\end{bmatrix}, \\quad \\mathbf{b}_2 = \\begin{bmatrix} 0 \\\\ 1 \\\\ 1 \\end{bmatrix}, \\quad \\mathbf{b}_3 = \\begin{bmatrix} 1 \\\\ 2 \\\\ 1 \\end{bmatrix}, \\quad \\mathbf{p} = \\begin{bmatrix} 1 \\\\ 4 \\\\ 7 \\end{bmatrix}$$"
+              },
+              {
+                title: "Langkah 2: Selesaikan persamaan vektor $c_1\\mathbf{b}_1 + c_2\\mathbf{b}_2 + c_3\\mathbf{b}_3 = \\mathbf{p}$",
+                content: "$$\\left[\\begin{array}{ccc|c} 1 & 0 & 1 & 1 \\\\ 0 & 1 & 2 & 4 \\\\ 1 & 1 & 1 & 7 \\end{array}\\right] \\xrightarrow{R_3 - R_1} \\left[\\begin{array}{ccc|c} 1 & 0 & 1 & 1 \\\\ 0 & 1 & 2 & 4 \\\\ 0 & 1 & 0 & 6 \\end{array}\\right] \\xrightarrow{\\substack{R_2 \\leftrightarrow R_3 \\\\ R_3 - R_2}} \\left[\\begin{array}{ccc|c} 1 & 0 & 1 & 1 \\\\ 0 & 1 & 0 & 6 \\\\ 0 & 0 & 2 & -2 \\end{array}\\right]$$ Dari baris 3: $2c_3 = -2 \\implies c_3 = -1$. Dari baris 2: $c_2 = 6$. Dari baris 1: $c_1 + (-1) = 1 \\implies c_1 = 2$."
+              },
+              {
+                title: "Langkah 3: Tuliskan vektor koordinat $[p]_{\\mathcal{B}}$",
+                content: "$$[p]_{\\mathcal{B}} = \\begin{bmatrix} 2 \\\\ 6 \\\\ -1 \\end{bmatrix}$$ (Artinya $p(t) = 2(1 + t^2) + 6(t + t^2) - 1(1 + 2t + t^2) = 1 + 4t + 7t^2$)."
+              }
+            ]
+          },
+          {
+            difficulty: "HOTS / Ujian",
+            header: "Contoh 4.3: Matriks Perubahan Basis $P_{\\mathcal{C} \\leftarrow \\mathcal{B}}$ di $\\mathbb{R}^2$ (Sec 4.7)",
+            problem: "Diberikan dua basis di $\\mathbb{R}^2$: $\\mathcal{B} = \\left\\{ \\begin{bmatrix} 7 \\\\ 5 \\end{bmatrix}, \\begin{bmatrix} -3 \\\\ -1 \\end{bmatrix} \\right\\}$ dan $\\mathcal{C} = \\left\\{ \\begin{bmatrix} 1 \\\\ -5 \\end{bmatrix}, \\begin{bmatrix} -2 \\\\ 2 \\end{bmatrix} \\right\\}$.<br/>a) Tentukan matriks perubahan basis $P_{\\mathcal{C} \\leftarrow \\mathcal{B}}$ (dari $\\mathcal{B}$ ke $\\mathcal{C}$).<br/>b) Jika $[\\mathbf{x}]_{\\mathcal{B}} = \\begin{bmatrix} 2 \\\\ 3 \\end{bmatrix}$, tentukan $[\\mathbf{x}]_{\\mathcal{C}}$!",
+            steps: [
+              {
+                title: "a) Reduksi $[P_{\\mathcal{C}} \\mid P_{\\mathcal{B}}] \\sim [I_2 \\mid P_{\\mathcal{C} \\leftarrow \\mathcal{B}}]$",
+                content: "$$\\left[\\begin{array}{cc|cc} 1 & -2 & 7 & -3 \\\\ -5 & 2 & 5 & -1 \\end{array}\\right] \\xrightarrow{R_2 + 5R_1} \\left[\\begin{array}{cc|cc} 1 & -2 & 7 & -3 \\\\ 0 & -8 & 40 & -16 \\end{array}\\right] \\xrightarrow{-\\frac{1}{8}R_2} \\left[\\begin{array}{cc|cc} 1 & -2 & 7 & -3 \\\\ 0 & 1 & -5 & 2 \\end{array}\\right] \\xrightarrow{R_1 + 2R_2} \\left[\\begin{array}{cc|cc} 1 & 0 & -3 & 1 \\\\ 0 & 1 & -5 & 2 \\end{array}\\right]$$ Sehingga matriks perubahan basis dari $\\mathcal{B}$ ke $\\mathcal{C}$ adalah: $$P_{\\mathcal{C} \\leftarrow \\mathcal{B}} = \\begin{bmatrix} -3 & 1 \\\\ -5 & 2 \\end{bmatrix}$$"
+              },
+              {
+                title: "b) Menghitung $[\\mathbf{x}]_{\\mathcal{C}}$ dari $[\\mathbf{x}]_{\\mathcal{B}}$",
+                content: "$$[\\mathbf{x}]_{\\mathcal{C}} = P_{\\mathcal{C} \\leftarrow \\mathcal{B}} [\\mathbf{x}]_{\\mathcal{B}} = \\begin{bmatrix} -3 & 1 \\\\ -5 & 2 \\end{bmatrix} \\begin{bmatrix} 2 \\\\ 3 \\end{bmatrix} = \\begin{bmatrix} -6 + 3 \\\\ -10 + 6 \\end{bmatrix} = \\begin{bmatrix} -3 \\\\ -4 \\end{bmatrix}$$"
+              }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            id: "4.1",
+            question: "Jika $A$ adalah matriks ukuran $7 \\times 9$ dengan ruang nol berdimensi $2$ ($\\dim(\\text{Nul } A) = 2$), berapakah $\\text{rank}(A)$?",
+            hint: "Ketik angkanya saja",
+            chips: ["5", "7", "9", "2"],
+            answers: ["7"],
+            explanation: "Berdasarkan Rank Theorem: $\\text{rank}(A) + \\dim(\\text{Nul } A) = \\text{jumlah kolom } (n = 9)$. Maka $\\text{rank}(A) = 9 - 2 = \\mathbf{7}$."
+          },
+          {
+            id: "4.2",
+            question: "Mungkinkah sebuah matriks $A$ berukuran $6 \\times 9$ memiliki $\\dim(\\text{Nul } A) = 2$?",
+            hint: "Ketik: ya atau tidak",
+            chips: ["ya", "tidak"],
+            answers: ["tidak", "no"],
+            explanation: "Jika $\\dim(\\text{Nul } A) = 2$, maka $\\text{rank}(A) = 9 - 2 = 7$. Padahal $\\text{Col } A$ adalah subruang dari $\\mathbb{R}^6$ sehingga $\\dim(\\text{Col } A)$ maksimal $6$. Kontradiksi! Jadi <strong>tidak mungkin</strong>."
+          },
+          {
+            id: "4.3",
+            question: "Berapakah dimensi dari ruang vektor polinomial $\\mathbb{P}_4$ (polinomial berderajat maksimal $4$)?",
+            hint: "Ketik angkanya saja",
+            chips: ["4", "5", "6"],
+            answers: ["5"],
+            explanation: "Basis standar untuk $\\mathbb{P}_4$ adalah $\\{1, t, t^2, t^3, t^4\\}$, yang terdiri dari $n + 1 = 4 + 1 = \\mathbf{5}$ vektor."
+          },
+          {
+            id: "4.4",
+            question: "Apakah himpunan $H = \\left\\{ \\begin{bmatrix} x \\\\ y \\end{bmatrix} \\in \\mathbb{R}^2 : x + 2y = 1 \\right\\}$ merupakan <em>subspace</em> dari $\\mathbb{R}^2$?",
+            hint: "Ketik: ya atau tidak",
+            chips: ["ya", "tidak"],
+            answers: ["tidak", "no"],
+            explanation: "Syarat pertama subspace adalah memuat vektor nol $\\mathbf{0} = \\begin{bmatrix} 0 \\\\ 0 \\end{bmatrix}$. Substitusi $(0,0)$ menghasilkan $0 + 2(0) = 0 \\neq 1$, sehingga $\\mathbf{0} \\notin H$ dan $H$ <strong>bukan subspace</strong>."
+          },
+          {
+            id: "4.5",
+            question: "Berapakah dimensi dari ruang matriks $M_{3 \\times 4}$ (semua matriks real berukuran $3 \\times 4$)?",
+            hint: "Ketik angkanya saja",
+            chips: ["7", "12", "3", "4"],
+            answers: ["12"],
+            explanation: "Matriks $3 \\times 4$ memiliki $3 \\times 4 = \\mathbf{12}$ entri bebas yang masing-masing bersesuaian dengan matriks basis standar $E_{ij}$."
+          }
+        ]
+      },
+      {
+        id: "5",
+        shortTitle: "Chapter 5",
+        subtitle: "Sec 5.1 – 5.4",
+        title: "Chapter 5: Eigenvalues, Eigenvectors & Diagonalization",
+        keywords: "eigenvalue eigenvector eigenspace characteristic polynomial multiplicity similarity diagonalization power dynamical system b-matrix",
+        sections: [
+          {
+            heading: "1. Eigenvalues, Eigenvectors, & Eigenspace (Sec 5.1)",
+            intuition: "Kebanyakan vektor akan berputar arahnya saat dikalikan matriks $A$. Namun, <strong>eigenvector</strong> adalah arah istimewa yang <em>tidak berubah arahnya</em> (tetap berada di garis rentang yang sama), melainkan hanya memanjang, memendek, atau berbalik arah sebesar faktor skala <strong>eigenvalue $\\lambda$</strong>!",
+            bullets: [
+              "<strong>Definisi:</strong> Vektor <strong>tak-nol</strong> $\\mathbf{x} \\in \\mathbb{R}^n$ disebut <em>eigenvector</em> dari $A_{n \\times n}$ jika: $$A\\mathbf{x} = \\lambda \\mathbf{x}$$ untuk suatu skalar $\\lambda$ (<em>eigenvalue</em>).",
+              "<strong>Eigenspace ($E_\\lambda$):</strong> Himpunan semua eigenvector untuk $\\lambda$ (digabung dengan vektor $\\mathbf{0}$) adalah $\\text{Nul}(A - \\lambda I)$, yaitu himpunan solusi dari $(A - \\lambda I)\\mathbf{x} = \\mathbf{0}$.",
+              "<strong>Teorema 1 (Matriks Segitiga):</strong> Eigenvalue dari matriks segitiga (atas, bawah, atau diagonal) adalah entri-entri diagonal utamanya.",
+              "<strong>Teorema 2:</strong> Jika $\\mathbf{v}_1, \\dots, \\mathbf{v}_r$ adalah eigenvector yang bersesuaian dengan eigenvalue $\\lambda_1, \\dots, \\lambda_r$ yang <strong>semuanya berbeda</strong> (<em>distinct</em>), maka himpunan $\\{\\mathbf{v}_1, \\dots, \\mathbf{v}_r\\}$ pasti bebas linear."
+            ],
+            pitfall: "<strong>Vektor nol $\\mathbf{0}$ TIDAK PERNAH menjadi eigenvector</strong> (karena $A\\mathbf{0} = \\lambda\\mathbf{0}$ trivial untuk semua $\\lambda$), tetapi $\\lambda = 0$ <strong>BOLEH menjadi eigenvalue</strong> (terjadi tepat ketika matriks $A$ tidak invertible!)."
+          },
+          {
+            heading: "2. Persamaan Karakteristik, Multiplisitas, & Similaritas (Sec 5.2)",
+            intuition: "Dua matriks $A$ dan $B$ disebut <em>similar</em> ($A = PBP^{-1}$) jika keduanya sebenarnya adalah transformasi linear yang sama, hanya dilihat dari sudut pandang sistem koordinat (basis) yang berbeda. Karena itu, sifat intrinsik seperti eigenvalue dan determinannya pasti sama!",
+            bullets: [
+              "<strong>Persamaan Karakteristik:</strong> $\\lambda$ adalah eigenvalue $A \\iff (A - \\lambda I)\\mathbf{x} = \\mathbf{0}$ punya solusi nontrivial $\\iff$: $$\\det(A - \\lambda I) = 0$$",
+              "<strong>Jalan Pintas Matriks $2 \\times 2$:</strong> Untuk $A = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}$, polinomial karakteristiknya adalah $\\lambda^2 - \\text{tr}(A)\\lambda + \\det(A) = 0$, sehingga $\\lambda_1 + \\lambda_2 = a + d$ (<em>trace</em>) dan $\\lambda_1 \\lambda_2 = ad - bc$.",
+              "<strong>Multiplisitas Aljabar vs Geometris:</strong><br/>• <em>Multiplisitas Aljabar (AM):</em> Pangkat faktor $(\\lambda - \\lambda_0)^k$ pada polinomial karakteristik.<br/>• <em>Multiplisitas Geometris (GM):</em> Dimensi ruang eigen $\\dim E_{\\lambda_0} = \\dim \\text{Nul}(A - \\lambda_0 I)$. Selalu berlaku $1 \\le \\text{GM} \\le \\text{AM}$.",
+              "<strong>Teorema 4 (Similaritas):</strong> Jika $A = PBP^{-1}$, maka $A$ dan $B$ memiliki polinomial karakteristik dan eigenvalue yang <strong>SAMA</strong> (meskipun eigenvector-nya umumnya berbeda!)."
+            ],
+            pitfall: "Hati-hati pada tanda minus saat membentuk matriks $A - \\lambda I$: kurangi $\\lambda$ <strong>HANYA pada diagonal utama</strong> ($a_{ii} - \\lambda$), jangan mengurangi entri di luar diagonal utama!"
+          },
+          {
+            heading: "3. Diagonalisasi ($A = PDP^{-1}$), Pangkat Matriks, & $\\mathcal{B}$-Matrix (Sec 5.3 – 5.4)",
+            intuition: "Mengalikan matriks penuh berulang kali ($A^{100}$) sangat melelahkan. Jika kita mengubah koordinat ke basis eigenvector ($P$), aksi transformasi $A$ berubah menjadi perkalian matriks diagonal $D$ yang tinggal memangkatkan entri diagonalnya saja!",
+            bullets: [
+              "<strong>The Diagonalization Theorem (Teorema 5):</strong> Matriks $A_{n \\times n}$ dapat didiagonalisasi ($A = PDP^{-1}$) $\\iff A$ memiliki $n$ eigenvector yang bebas linear.",
+              "<strong>Konstruksi $P$ dan $D$:</strong> Kolom-kolom $P = [\\mathbf{v}_1\\ \\cdots\\ \\mathbf{v}_n]$ adalah $n$ eigenvector bebas linear, dan $D = \\text{diag}(\\lambda_1, \\dots, \\lambda_n)$ memuat eigenvalue yang bersesuaian. <strong>Urutan kolom $P$ wajib cocok dengan urutan diagonal $D$!</strong>",
+              "<strong>Kriteria Multiplisitas (Teorema 7):</strong> $A$ diagonalizable $\\iff$ jumlah semua multiplisitas aljabar sama dengan $n$ (semua eigenvalue real) <strong>DAN</strong> untuk setiap eigenvalue $\\lambda$, $\\text{GM}(\\lambda) = \\text{AM}(\\lambda)$.",
+              "<strong>Menghitung Pangkat Tinggi & Sistem Dinamik:</strong> $A^k = P D^k P^{-1}$, dengan $D^k = \\text{diag}(\\lambda_1^k, \\dots, \\lambda_n^k)$.",
+              "<strong>$\\mathcal{B}$-Matrix Transformasi Linear (Sec 5.4):</strong> Untuk $T: V \\to V$ dengan basis $\\mathcal{B} = \\{\\mathbf{b}_1, \\dots, \\mathbf{b}_n\\}$, matriks representasinya adalah $[T]_{\\mathcal{B}} = \\begin{bmatrix} [T(\\mathbf{b}_1)]_{\\mathcal{B}} & \\cdots & [T(\\mathbf{b}_n)]_{\\mathcal{B}} \\end{bmatrix}$. Jika $T(\\mathbf{x}) = A\\mathbf{x}$ di $\\mathbb{R}^n$, maka $[T]_{\\mathcal{B}} = P_{\\mathcal{B}}^{-1} A P_{\\mathcal{B}}$."
+            ],
+            pitfall: "Jika $A$ tidak memiliki $n$ eigenvector bebas linear (misal $\\text{AM} = 2$ tetapi $\\text{GM} = 1$), maka matriks $P$ tidak memiliki $n$ kolom bebas linear sehingga $P$ tidak invertible—artinya $A$ <strong>tidak dapat didiagonalisasi</strong>."
+          }
+        ],
+        examples: [
+          {
+            difficulty: "Dasar",
+            header: "Contoh 5.1: Diagonalisasi Matriks $2 \\times 2$ & Rumus Pangkat $A^k$ (Sec 5.3)",
+            problem: "Diagonalisasi matriks $A = \\begin{bmatrix} 7 & 2 \\\\ -4 & 1 \\end{bmatrix}$ menjadi $A = PDP^{-1}$, lalu tentukan rumus eksplisit untuk $A^k$!",
+            steps: [
+              {
+                title: "Langkah 1: Cari eigenvalue dari persamaan karakteristik $\\det(A - \\lambda I) = 0$",
+                content: "$$\\det\\begin{bmatrix} 7 - \\lambda & 2 \\\\ -4 & 1 - \\lambda \\end{bmatrix} = (7 - \\lambda)(1 - \\lambda) - (-8) = \\lambda^2 - 8\\lambda + 15 = 0$$ $$(\\lambda - 5)(\\lambda - 3) = 0 \\implies \\lambda_1 = 5, \\quad \\lambda_2 = 3$$"
+              },
+              {
+                title: "Langkah 2: Cari basis eigenspace untuk masing-masing $\\lambda$",
+                content: "<ul class='list-disc pl-5 space-y-1'><li><strong>Untuk $\\lambda_1 = 5$:</strong> $(A - 5I)\\mathbf{x} = \\begin{bmatrix} 2 & 2 \\\\ -4 & -4 \\end{bmatrix}\\mathbf{x} = \\mathbf{0} \\implies x_1 + x_2 = 0 \\implies \\mathbf{v}_1 = \\begin{bmatrix} 1 \\\\ -1 \\end{bmatrix}$.</li><li><strong>Untuk $\\lambda_2 = 3$:</strong> $(A - 3I)\\mathbf{x} = \\begin{bmatrix} 4 & 2 \\\\ -4 & -2 \\end{bmatrix}\\mathbf{x} = \\mathbf{0} \\implies 2x_1 + x_2 = 0 \\implies \\mathbf{v}_2 = \\begin{bmatrix} 1 \\\\ -2 \\end{bmatrix}$.</li></ul>"
+              },
+              {
+                title: "Langkah 3: Susun $P$, $D$, $P^{-1}$ dan hitung $A^k = P D^k P^{-1}$",
+                content: "$$P = \\begin{bmatrix} 1 & 1 \\\\ -1 & -2 \\end{bmatrix}, \\quad D = \\begin{bmatrix} 5 & 0 \\\\ 0 & 3 \\end{bmatrix}, \\quad P^{-1} = -1\\begin{bmatrix} -2 & -1 \\\\ 1 & 1 \\end{bmatrix} = \\begin{bmatrix} 2 & 1 \\\\ -1 & -1 \\end{bmatrix}$$ $$A^k = \\begin{bmatrix} 1 & 1 \\\\ -1 & -2 \\end{bmatrix}\\begin{bmatrix} 5^k & 0 \\\\ 0 & 3^k \\end{bmatrix}\\begin{bmatrix} 2 & 1 \\\\ -1 & -1 \\end{bmatrix} = \\begin{bmatrix} 2(5^k) - 3^k & 5^k - 3^k \\\\ 2(3^k) - 2(5^k) & 2(3^k) - 5^k \\end{bmatrix}$$"
+              }
+            ]
+          },
+          {
+            difficulty: "Menengah",
+            header: "Contoh 5.2: Diagonalisasi Matriks $3 \\times 3$ dengan Eigenvalue Berulang (Sec 5.3)",
+            problem: "Periksa apakah matriks $A = \\begin{bmatrix} 5 & -8 & 1 \\\\ 0 & 0 & 7 \\\\ 0 & 0 & -2 \\end{bmatrix}$ atau matriks $B = \\begin{bmatrix} 4 & 0 & -2 \\\\ 2 & 5 & 4 \\\\ 0 & 0 & 5 \\end{bmatrix}$ dapat didiagonalisasi! (Selesaikan untuk matriks $B$ secara lengkap).",
+            steps: [
+              {
+                title: "Langkah 1: Cari eigenvalue matriks $B$",
+                content: "Ekspansi kofaktor $\\det(B - \\lambda I) = 0$ sepanjang baris ke-3: $$\\det\\begin{bmatrix} 4 - \\lambda & 0 & -2 \\\\ 2 & 5 - \\lambda & 4 \\\\ 0 & 0 & 5 - \\lambda \\end{bmatrix} = (5 - \\lambda)(4 - \\lambda)(5 - \\lambda) = (4 - \\lambda)(5 - \\lambda)^2 = 0$$ Diperoleh $\\lambda_1 = 4$ ($\\text{AM} = 1$) dan $\\lambda_2 = 5$ ($\\text{AM} = 2$)."
+              },
+              {
+                title: "Langkah 2: Cek dimensi eigenspace $E_5$ (Multiplisitas Geometris)",
+                content: "$$(B - 5I)\\mathbf{x} = \\begin{bmatrix} -1 & 0 & -2 \\\\ 2 & 0 & 4 \\\\ 0 & 0 & 0 \\end{bmatrix}\\mathbf{x} = \\mathbf{0} \\implies x_1 + 2x_3 = 0$$ Terdapat <strong>2 free variables</strong> ($x_2$ dan $x_3$): $$\\mathbf{x} = x_2 \\begin{bmatrix} 0 \\\\ 1 \\\\ 0 \\end{bmatrix} + x_3 \\begin{bmatrix} -2 \\\\ 0 \\\\ 1 \\end{bmatrix} \\implies \\dim E_5 = 2 = \\text{AM}(5)$$ Untuk $\\lambda_1 = 4$: $(B - 4I)\\mathbf{x} = \\begin{bmatrix} 0 & 0 & -2 \\\\ 2 & 1 & 4 \\\\ 0 & 0 & 1 \\end{bmatrix}\\mathbf{x} = \\mathbf{0} \\implies x_3 = 0, x_2 = -2x_1 \\implies \\mathbf{v}_3 = \\begin{bmatrix} 1 \\\\ -2 \\\\ 0 \\end{bmatrix}$."
+              },
+              {
+                title: "Langkah 3: Susun matriks $P$ dan $D$",
+                content: "Karena total eigenvector bebas linear $= 2 + 1 = 3$, maka $B$ <strong>DAPAT DIDIAGONALISASI</strong> dengan: $$P = \\begin{bmatrix} 0 & -2 & 1 \\\\ 1 & 0 & -2 \\\\ 0 & 1 & 0 \\end{bmatrix}, \\qquad D = \\begin{bmatrix} 5 & 0 & 0 \\\\ 0 & 5 & 0 \\\\ 0 & 0 & 4 \\end{bmatrix}$$"
+              }
+            ]
+          },
+          {
+            difficulty: "HOTS / Ujian",
+            header: "Contoh 5.3: $\\mathcal{B}$-Matrix dari Transformasi Polinomial $T: \\mathbb{P}_2 \\to \\mathbb{P}_2$ (Sec 5.4)",
+            problem: "Didefinisikan transformasi linear turunan-geser $T: \\mathbb{P}_2 \\to \\mathbb{P}_2$ oleh $T(p(t)) = p(t) + p'(t)$. Tentukan $\\mathcal{B}$-matrix $[T]_{\\mathcal{B}}$ relatif terhadap basis standar $\\mathcal{B} = \\{1, t, t^2\\}$, serta tentukan semua eigenvalue dari $T$!",
+            steps: [
+              {
+                title: "Langkah 1: Hitung bayangan $T(\\mathbf{b}_j)$ untuk setiap vektor basis $\\mathcal{B}$",
+                content: "<ul class='list-disc pl-5 space-y-1'><li>$T(1) = 1 + 0 = 1 = 1(1) + 0(t) + 0(t^2) \\implies [T(1)]_{\\mathcal{B}} = \\begin{bmatrix} 1 \\\\ 0 \\\\ 0 \\end{bmatrix}$</li><li>$T(t) = t + 1 = 1(1) + 1(t) + 0(t^2) \\implies [T(t)]_{\\mathcal{B}} = \\begin{bmatrix} 1 \\\\ 1 \\\\ 0 \\end{bmatrix}$</li><li>$T(t^2) = t^2 + 2t = 0(1) + 2(t) + 1(t^2) \\implies [T(t^2)]_{\\mathcal{B}} = \\begin{bmatrix} 0 \\\\ 2 \\\\ 1 \\end{bmatrix}$</li></ul>"
+              },
+              {
+                title: "Langkah 2: Susun $[T]_{\\mathcal{B}}$ dan analisis eigenvalue",
+                content: "$$[T]_{\\mathcal{B}} = \\begin{bmatrix} 1 & 1 & 0 \\\\ 0 & 1 & 2 \\\\ 0 & 0 & 1 \\end{bmatrix}$$ Karena $[T]_{\\mathcal{B}}$ adalah matriks segitiga atas, seluruh eigenvalue-nya adalah entri diagonal utamanya, yaitu <strong>$\\lambda = 1$</strong> (dengan multiplisitas aljabar $3$)."
+              }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            id: "5.1",
+            question: "Diketahui matriks segitiga atas $A = \\begin{bmatrix} 2 & 5 & 0 \\\\ 0 & -5 & 1 \\\\ 0 & 0 & 7 \\end{bmatrix}$. Apakah $A$ pasti dapat didiagonalisasi (<em>diagonalizable</em>)?",
+            hint: "Ketik: ya atau tidak",
+            chips: ["ya", "tidak"],
+            answers: ["ya", "yes"],
+            explanation: "Eigenvalue matriks segitiga adalah diagonal utamanya: $2, -5,$ dan $7$. Karena ketiga eigenvalue berbeda (<em>distinct</em>), $A$ pasti memiliki $3$ eigenvector bebas linear dan pasti <strong>diagonalizable</strong>!"
+          },
+          {
+            id: "5.2",
+            question: "Suatu matriks $A$ berukuran $3 \\times 3$ memiliki polinomial karakteristik $-(\\lambda - 1)(\\lambda + 2)^2 = 0$. Jika $\\dim(\\text{eigenspace untuk } \\lambda = -2)$ hanya $1$, apakah $A$ diagonalizable?",
+            hint: "Ketik: ya atau tidak",
+            chips: ["ya", "tidak"],
+            answers: ["tidak", "no"],
+            explanation: "Total dimensi semua eigenspace $= 1$ (dari $\\lambda=1$) $+ 1$ (dari $\\lambda=-2$) $= 2 < 3$. Karena kurang dari $3$ vektor bebas linear, $A$ <strong>tidak diagonalizable</strong>."
+          },
+          {
+            id: "5.3",
+            question: "Diketahui $\\det(A) = 0$ untuk matriks persegi $A$. Apakah $0$ merupakan eigenvalue dari $A$?",
+            hint: "Ketik: ya atau tidak",
+            chips: ["ya", "tidak"],
+            answers: ["ya", "yes"],
+            explanation: "$\\det(A - 0\\cdot I) = \\det(A) = 0$, sehingga $\\lambda = 0$ memenuhi persamaan karakteristik dan merupakan eigenvalue dari $A$."
+          },
+          {
+            id: "5.4",
+            question: "Diketahui $A = \\begin{bmatrix} 4 & 1 \\\\ 2 & 3 \\end{bmatrix}$ memiliki satu eigenvalue $\\lambda_1 = 5$. Berapakah eigenvalue lainnya ($\\lambda_2$)?",
+            hint: "Gunakan sifat trace(A) = lambda_1 + lambda_2",
+            chips: ["2", "10", "3", "-1"],
+            answers: ["2", "2.0"],
+            explanation: "Jumlah semua eigenvalue sama dengan <em>trace</em> matriks: $\\lambda_1 + \\lambda_2 = 4 + 3 = 7$. Karena $\\lambda_1 = 5$, maka $\\lambda_2 = 7 - 5 = \\mathbf{2}$."
+          },
+          {
+            id: "5.5",
+            question: "Jika vektor $\\mathbf{v} = \\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix}$ adalah eigenvector dari matriks $A$ dengan eigenvalue $\\lambda = 3$, berapakah hasil dari $A^4 \\mathbf{v}$?",
+            hint: "Ketik dalam format vektor [a, b], misal [81, 162]",
+            chips: ["[81, 162]", "[3, 6]", "[12, 24]"],
+            answers: ["[81, 162]", "[81,162]", "81, 162"],
+            explanation: "Jika $A\\mathbf{v} = \\lambda\\mathbf{v}$, maka $A^k\\mathbf{v} = \\lambda^k\\mathbf{v}$. Untuk $k=4$ dan $\\lambda=3$: $A^4\\mathbf{v} = 3^4 \\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix} = 81 \\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix} = \\mathbf{[81, 162]^T}$."
+          }
+        ]
+      },
+      {
+        id: "6",
+        shortTitle: "Chapter 6",
+        subtitle: "Sec 6.1 – 6.6",
+        title: "Chapter 6: Inner Product, Orthogonality, Gram-Schmidt & Least-Squares",
+        keywords: "inner product dot norm orthogonal complement projection best approximation gram-schmidt qr factorization least-squares normal equations regression",
+        sections: [
+          {
+            heading: "1. Inner Product, Norm, Jarak, & Orthogonal Complement (Sec 6.1 – 6.2)",
+            intuition: "Inner product (<em>dot product</em>) membawa konsep geometri Euklides—panjang, sudut $90^\\circ$, dan jarak—ke ruang berdimensi tinggi $\\mathbb{R}^n$. Dua vektor ortogonal ($\\mathbf{u} \\cdot \\mathbf{v} = 0$) berperan seperti sumbu-$x$ dan sumbu-$y$ yang saling bebas sempurna tanpa tumpang tindih.",
+            bullets: [
+              "<strong>Dot Product & Norm (Panjang):</strong> $\\mathbf{u} \\cdot \\mathbf{v} = \\mathbf{u}^T\\mathbf{v} = \\sum_{i=1}^n u_iv_i$. Panjang: $\\|\\mathbf{v}\\| = \\sqrt{\\mathbf{v} \\cdot \\mathbf{v}}$. Unit vector: $\\mathbf{u} = \\dfrac{\\mathbf{v}}{\\|\\mathbf{v}\\|}$.",
+              "<strong>Jarak & Sudut:</strong> $\\text{dist}(\\mathbf{u}, \\mathbf{v}) = \\|\\mathbf{u} - \\mathbf{v}\\|$, dan $\\cos\\theta = \\dfrac{\\mathbf{u} \\cdot \\mathbf{v}}{\\|\\mathbf{u}\\|\\|\\mathbf{v}\\|}$.",
+              "<strong>Teorema Pythagoras:</strong> $\\mathbf{u}$ dan $\\mathbf{v}$ ortogonal ($\\mathbf{u} \\cdot \\mathbf{v} = 0$) $\\iff \\|\\mathbf{u} + \\mathbf{v}\\|^2 = \\|\\mathbf{u}\\|^2 + \\|\\mathbf{v}\\|^2$.",
+              "<strong>Orthogonal Complement ($W^\\perp$):</strong> Himpunan semua vektor yang tegak lurus dengan <em>setiap</em> vektor di $W$. Hubungan fundamental 4 subruang matriks: $$(\\text{Row } A)^\\perp = \\text{Nul } A \\qquad \\text{dan} \\qquad (\\text{Col } A)^\\perp = \\text{Nul}(A^T)$$",
+              "<strong>Matriks dengan Kolom Ortonormal ($U$):</strong> Jika kolom-kolom $U_{m \\times n}$ saling ortonormal, maka $U^T U = I_n$ (meskipun $UU^T \\neq I_m$ jika $m \\neq n$), dan $U$ mengawetkan panjang: $\\|U\\mathbf{x}\\| = \\|\\mathbf{x}\\|$."
+            ],
+            pitfall: "Hati-hati pada matriks persegi panjang $U_{m \\times n}$ dengan kolom ortonormal: $U^T U = I_n$ selalu benar, tetapi $UU^T$ <strong>bukan matriks identitas</strong>, melainkan matriks proyeksi ortogonal ke $\\text{Col } U$!"
+          },
+          {
+            heading: "2. Orthogonal Projections & Best Approximation Theorem (Sec 6.3)",
+            intuition: "Bayangkan titik $\\mathbf{y}$ melayang di atas lantai/bidang $W$. Proyeksi ortogonal $\\hat{\\mathbf{y}}$ adalah 'bayangan tegak lurus' $\\mathbf{y}$ tepat di lantai $W$. Itulah titik di $W$ yang jaraknya paling dekat dengan $\\mathbf{y}$!",
+            bullets: [
+              "<strong>Proyeksi ke Garis $\\text{Span}\\{\\mathbf{u}\\}$:</strong> $\\text{proj}_{\\mathbf{u}}(\\mathbf{y}) = \\dfrac{\\mathbf{y} \\cdot \\mathbf{u}}{\\mathbf{u} \\cdot \\mathbf{u}}\\mathbf{u}$.",
+              "<strong>Proyeksi ke Subspace $W$ dengan Basis Ortogonal $\\{\\mathbf{u}_1, \\dots, \\mathbf{u}_p\\}$:</strong> $$\\hat{\\mathbf{y}} = \\text{proj}_W(\\mathbf{y}) = \\frac{\\mathbf{y} \\cdot \\mathbf{u}_1}{\\mathbf{u}_1 \\cdot \\mathbf{u}_1}\\mathbf{u}_1 + \\cdots + \\frac{\\mathbf{y} \\cdot \\mathbf{u}_p}{\\mathbf{u}_p \\cdot \\mathbf{u}_p}\\mathbf{u}_p$$ (Jika basisnya <strong>ortonormal</strong> dan $U = [\\mathbf{u}_1\\ \\cdots\\ \\mathbf{u}_p]$, rumusnya menyederhana menjadi $\\hat{\\mathbf{y}} = UU^T\\mathbf{y}$).",
+              "<strong>Orthogonal Decomposition & Best Approximation Theorem:</strong> Setiap $\\mathbf{y} \\in \\mathbb{R}^n$ terurai unik menjadi $\\mathbf{y} = \\hat{\\mathbf{y}} + \\mathbf{z}$ dengan $\\hat{\\mathbf{y}} \\in W$ dan $\\mathbf{z} = \\mathbf{y} - \\hat{\\mathbf{y}} \\in W^\\perp$. Jarak terdekat $\\mathbf{y}$ ke $W$ adalah $\\|\\mathbf{y} - \\hat{\\mathbf{y}}\\|$."
+            ],
+            pitfall: "Rumus penjumlahan proyeksi $\\hat{\\mathbf{y}} = \\sum \\frac{\\mathbf{y}\\cdot\\mathbf{u}_i}{\\mathbf{u}_i\\cdot\\mathbf{u}_i}\\mathbf{u}_i$ <strong>HANYA BERLAKU JIKA $\\{\\mathbf{u}_1, \\dots, \\mathbf{u}_p\\}$ SALING ORTOGONAL</strong>! Jika basis $W$ belum ortogonal, lakukan Gram-Schmidt terlebih dahulu!"
+          },
+          {
+            heading: "3. Proses Gram-Schmidt, Faktorisasi $QR$, & Least-Squares (Sec 6.4 – 6.6)",
+            intuition: "Dalam sains data dan fisika, sistem persamaan $A\\mathbf{x} = \\mathbf{b}$ dari hasil pengukuran hampir selalu tidak punya solusi eksak karena adanya <em>noise</em> ($\\mathbf{b} \\notin \\text{Col } A$). Metode <em>Least-Squares</em> mengganti $\\mathbf{b}$ dengan proyeksi terdekatnya $\\hat{\\mathbf{b}} = \\text{proj}_{\\text{Col } A}(\\mathbf{b})$ agar error $\\|\\mathbf{b} - A\\mathbf{x}\\|$ sekecil mungkin!",
+            bullets: [
+              "<strong>Proses Gram-Schmidt:</strong> Mengubah basis sembarang $\\{\\mathbf{x}_1, \\dots, \\mathbf{x}_p\\}$ menjadi basis ortogonal $\\{\\mathbf{v}_1, \\dots, \\mathbf{v}_p\\}$ secara bertahap: $$\\begin{aligned} \\mathbf{v}_1 &= \\mathbf{x}_1 \\\\ \\mathbf{v}_2 &= \\mathbf{x}_2 - \\frac{\\mathbf{x}_2 \\cdot \\mathbf{v}_1}{\\mathbf{v}_1 \\cdot \\mathbf{v}_1}\\mathbf{v}_1 \\\\ \\mathbf{v}_3 &= \\mathbf{x}_3 - \\frac{\\mathbf{x}_3 \\cdot \\mathbf{v}_1}{\\mathbf{v}_1 \\cdot \\mathbf{v}_1}\\mathbf{v}_1 - \\frac{\\mathbf{x}_3 \\cdot \\mathbf{v}_2}{\\mathbf{v}_2 \\cdot \\mathbf{v}_2}\\mathbf{v}_2 \\end{aligned}$$",
+              "<strong>Faktorisasi $A = QR$:</strong> Normalisasi tiap $\\mathbf{v}_i$ menjadi $\\mathbf{u}_i = \\mathbf{v}_i / \\|\\mathbf{v}_i\\|$ untuk membentuk $Q = [\\mathbf{u}_1\\ \\cdots\\ \\mathbf{u}_p]$, lalu hitung matriks segitiga atas $R = Q^T A$.",
+              "<strong>Normal Equations (Least-Squares):</strong> Solusi $\\hat{\\mathbf{x}}$ yang meminimalkan $\\|\\mathbf{b} - A\\mathbf{x}\\|$ memenuhi: $$(A^T A)\\hat{\\mathbf{x}} = A^T\\mathbf{b}$$ (Jika diketahui $A = QR$, langsung selesaikan sistem segitiga atas $R\\hat{\\mathbf{x}} = Q^T\\mathbf{b}$ tanpa perlu invers!).",
+              "<strong>Regresi Linear (Best-Fit Line $y = \\beta_0 + \\beta_1 x$):</strong> Untuk titik data $(x_1, y_1), \\dots, (x_n, y_n)$, bentuk matriks desain $X = \\begin{bmatrix} 1 & x_1 \\\\ \\vdots & \\vdots \\\\ 1 & x_n \\end{bmatrix}$ dan $\\mathbf{y} = \\begin{bmatrix} y_1 \\\\ \\vdots \\\\ y_n \\end{bmatrix}$, lalu selesaikan $(X^T X)\\hat{\\boldsymbol{\beta}} = X^T\\mathbf{y}$."
+            ],
+            pitfall: "Saat melakukan Gram-Schmidt, kamu boleh mengalikan $\\mathbf{v}_i$ dengan konstanta positif untuk menghilangkan pecahan sebelum melanjutkan ke langkah berikutnya—ini sangat menghemat waktu dan mencegah salah hitung!"
+          }
+        ],
+        examples: [
+          {
+            difficulty: "Dasar",
+            header: "Contoh 6.1: Proyeksi Ortogonal ke Bidang $W$ & Jarak Terdekat (Sec 6.3)",
+            problem: "Diketahui $W = \\text{Span}\\{\\mathbf{u}_1, \\mathbf{u}_2\\}$ dengan $\\mathbf{u}_1 = \\begin{bmatrix} 2 \\\\ 5 \\\\ -1 \\end{bmatrix}$, $\\mathbf{u}_2 = \\begin{bmatrix} -2 \\\\ 1 \\\\ 1 \\end{bmatrix}$, dan $\\mathbf{y} = \\begin{bmatrix} 1 \\\\ 2 \\\\ 3 \\end{bmatrix}$.<br/>a) Tentukan proyeksi ortogonal $\\hat{\\mathbf{y}} = \\text{proj}_W(\\mathbf{y})$.<br/>b) Hitung jarak terdekat dari titik $\\mathbf{y}$ ke bidang $W$!",
+            steps: [
+              {
+                title: "Langkah 1: Verifikasi apakah $\\{\\mathbf{u}_1, \\mathbf{u}_2\\}$ saling ortogonal",
+                content: "$$\\mathbf{u}_1 \\cdot \\mathbf{u}_2 = (2)(-2) + (5)(1) + (-1)(1) = -4 + 5 - 1 = 0$$ Karena $\\mathbf{u}_1 \\cdot \\mathbf{u}_2 = 0$, keduanya ortogonal dan rumus proyeksi langsung dapat digunakan!"
+              },
+              {
+                title: "Langkah 2: Hitung komponen proyeksi $\\hat{\\mathbf{y}}$",
+                content: "$$\\mathbf{y} \\cdot \\mathbf{u}_1 = 2 + 10 - 3 = 9, \\qquad \\mathbf{u}_1 \\cdot \\mathbf{u}_1 = 4 + 25 + 1 = 30$$ $$\\mathbf{y} \\cdot \\mathbf{u}_2 = -2 + 2 + 3 = 3, \\qquad \\mathbf{u}_2 \\cdot \\mathbf{u}_2 = 4 + 1 + 1 = 6$$ $$\\hat{\\mathbf{y}} = \\frac{9}{30}\\begin{bmatrix} 2 \\\\ 5 \\\\ -1 \\end{bmatrix} + \\frac{3}{6}\\begin{bmatrix} -2 \\\\ 1 \\\\ 1 \\end{bmatrix} = \\begin{bmatrix} 0.6 \\\\ 1.5 \\\\ -0.3 \\end{bmatrix} + \\begin{bmatrix} -1 \\\\ 0.5 \\\\ 0.5 \\end{bmatrix} = \\begin{bmatrix} -0.4 \\\\ 2.0 \\\\ 0.2 \\end{bmatrix} = \\begin{bmatrix} -2/5 \\\\ 2 \\\\ 1/5 \\end{bmatrix}$$"
+              },
+              {
+                title: "Langkah 3: Hitung komponen ortogonal $\\mathbf{z} = \\mathbf{y} - \\hat{\\mathbf{y}}$ dan jarak $\\|\\mathbf{z}\\|$",
+                content: "$$\\mathbf{z} = \\mathbf{y} - \\hat{\\mathbf{y}} = \\begin{bmatrix} 1 - (-0.4) \\\\ 2 - 2.0 \\\\ 3 - 0.2 \\end{bmatrix} = \\begin{bmatrix} 1.4 \\\\ 0 \\\\ 2.8 \\end{bmatrix} = \\frac{7}{5}\\begin{bmatrix} 1 \\\\ 0 \\\\ 2 \\end{bmatrix}$$ $$\\text{Jarak} = \\|\\mathbf{z}\\| = \\frac{7}{5}\\sqrt{1^2 + 0^2 + 2^2} = \\frac{7\\sqrt{5}}{5}$$"
+              }
+            ]
+          },
+          {
+            difficulty: "Menengah",
+            header: "Contoh 6.2: Proses Gram-Schmidt & Faktorisasi $A = QR$ (Sec 6.4)",
+            problem: "Tentukan faktorisasi $A = QR$ untuk matriks: $$A = \\begin{bmatrix} 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \\end{bmatrix}$$",
+            steps: [
+              {
+                title: "Langkah 1: Terapkan Gram-Schmidt pada kolom $A$ ($\\mathbf{x}_1, \\mathbf{x}_2$)",
+                content: "$$\\mathbf{v}_1 = \\mathbf{x}_1 = \\begin{bmatrix} 1 \\\\ 1 \\\\ 1 \\end{bmatrix}$$ $$\\mathbf{v}_2 = \\mathbf{x}_2 - \\frac{\\mathbf{x}_2 \\cdot \\mathbf{v}_1}{\\mathbf{v}_1 \\cdot \\mathbf{v}_1}\\mathbf{v}_1 = \\begin{bmatrix} 0 \\\\ 1 \\\\ 2 \\end{bmatrix} - \\frac{0 + 1 + 2}{1 + 1 + 1}\\begin{bmatrix} 1 \\\\ 1 \\\\ 1 \\end{bmatrix} = \\begin{bmatrix} 0 \\\\ 1 \\\\ 2 \\end{bmatrix} - \\begin{bmatrix} 1 \\\\ 1 \\\\ 1 \\end{bmatrix} = \\begin{bmatrix} -1 \\\\ 0 \\\\ 1 \\end{bmatrix}$$"
+              },
+              {
+                title: "Langkah 2: Normalisasi $\\mathbf{v}_1, \\mathbf{v}_2$ untuk membentuk matriks $Q$",
+                content: "$$\\|\\mathbf{v}_1\\| = \\sqrt{3} \\implies \\mathbf{u}_1 = \\begin{bmatrix} 1/\\sqrt{3} \\\\ 1/\\sqrt{3} \\\\ 1/\\sqrt{3} \\end{bmatrix}, \\qquad \\|\\mathbf{v}_2\\| = \\sqrt{2} \\implies \\mathbf{u}_2 = \\begin{bmatrix} -1/\\sqrt{2} \\\\ 0 \\\\ 1/\\sqrt{2} \\end{bmatrix}$$ $$Q = \\begin{bmatrix} 1/\\sqrt{3} & -1/\\sqrt{2} \\\\ 1/\\sqrt{3} & 0 \\\\ 1/\\sqrt{3} & 1/\\sqrt{2} \\end{bmatrix}$$"
+              },
+              {
+                title: "Langkah 3: Hitung matriks segitiga atas $R = Q^T A$",
+                content: "$$R = Q^T A = \\begin{bmatrix} 1/\\sqrt{3} & 1/\\sqrt{3} & 1/\\sqrt{3} \\\\ -1/\\sqrt{2} & 0 & 1/\\sqrt{2} \\end{bmatrix} \\begin{bmatrix} 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \\end{bmatrix} = \\begin{bmatrix} \\sqrt{3} & \\sqrt{3} \\\\ 0 & \\sqrt{2} \\end{bmatrix}$$"
+              }
+            ]
+          },
+          {
+            difficulty: "HOTS / Ujian",
+            header: "Contoh 6.3: Solusi Least-Squares & Regresi Garis Lurus (Sec 6.5 – 6.6)",
+            problem: "Tentukan persamaan garis regresi <em>least-squares</em> $y = \\beta_0 + \\beta_1 x$ yang paling mendekati tiga titik data: $(0, 1)$, $(1, 3)$, dan $(2, 4)$, lalu hitung error minimumnya!",
+            steps: [
+              {
+                title: "Langkah 1: Susun matriks desain $X$ dan vektor pengamatan $\\mathbf{y}$",
+                content: "Untuk model $y = \\beta_0 + \\beta_1 x$: $$X = \\begin{bmatrix} 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \\end{bmatrix}, \\qquad \\boldsymbol{\\beta} = \\begin{bmatrix} \\beta_0 \\\\ \\beta_1 \\end{bmatrix}, \\qquad \\mathbf{y} = \\begin{bmatrix} 1 \\\\ 3 \\\\ 4 \\end{bmatrix}$$"
+              },
+              {
+                title: "Langkah 2: Bentuk dan selesaikan Normal Equations $(X^T X)\\hat{\\boldsymbol{\beta}} = X^T\\mathbf{y}$",
+                content: "$$X^T X = \\begin{bmatrix} 1 & 1 & 1 \\\\ 0 & 1 & 2 \\end{bmatrix}\\begin{bmatrix} 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \\end{bmatrix} = \\begin{bmatrix} 3 & 3 \\\\ 3 & 5 \\end{bmatrix}, \\qquad X^T\\mathbf{y} = \\begin{bmatrix} 1 & 1 & 1 \\\\ 0 & 1 & 2 \\end{bmatrix}\\begin{bmatrix} 1 \\\\ 3 \\\\ 4 \\end{bmatrix} = \\begin{bmatrix} 8 \\\\ 11 \\end{bmatrix}$$ Selesaikan sistem $\\begin{bmatrix} 3 & 3 \\\\ 3 & 5 \\end{bmatrix}\\begin{bmatrix} \\beta_0 \\\\ \\beta_1 \\end{bmatrix} = \\begin{bmatrix} 8 \\\\ 11 \\end{bmatrix}$:<br/>Kurangi baris 2 dengan baris 1: $2\\beta_1 = 3 \\implies \\hat{\\beta}_1 = 1.5$.<br/>Substitusi ke baris 1: $3\\beta_0 + 3(1.5) = 8 \\implies 3\\beta_0 = 3.5 \\implies \\hat{\\beta}_0 = \\frac{7}{6}$."
+              },
+              {
+                title: "Langkah 3: Tuliskan garis terbaik dan hitung Least-Squares Error",
+                content: "Persamaan garis terbaik adalah $y = \\frac{7}{6} + \\frac{3}{2}x$.<br/>Vektor residu: $\\mathbf{e} = \\mathbf{y} - X\\hat{\\boldsymbol{\beta}} = \\begin{bmatrix} 1 \\\\ 3 \\\\ 4 \\end{bmatrix} - \\begin{bmatrix} 7/6 \\\\ 16/6 \\\\ 25/6 \\end{bmatrix} = \\begin{bmatrix} -1/6 \\\\ 2/6 \\\\ -1/6 \\end{bmatrix} \\implies \\text{Error} = \\|\\mathbf{e}\\| = \\sqrt{\\frac{1 + 4 + 1}{36}} = \\frac{1}{\\sqrt{6}}$."
+              }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            id: "6.1",
+            question: "Diketahui vektor $\\mathbf{v} = \\begin{bmatrix} 1 \\\\ -2 \\\\ 2 \\\\ 0 \\end{bmatrix}$. Berapakah panjang (norm) $\\|\\mathbf{v}\\|$?",
+            hint: "Ketik angkanya saja",
+            chips: ["3", "5", "9", "1"],
+            answers: ["3", "3.0"],
+            explanation: "$\\|\\mathbf{v}\\| = \\sqrt{1^2 + (-2)^2 + 2^2 + 0^2} = \\sqrt{1 + 4 + 4 + 0} = \\sqrt{9} = \\mathbf{3}$."
+          },
+          {
+            id: "6.2",
+            question: "Jika $U$ adalah matriks $5 \\times 3$ dengan kolom-kolom ortonormal, hasil dari perkalian $U^T U$ adalah matriks identitas berukuran berapa?",
+            hint: "Ketik: 3x3 atau 5x5",
+            chips: ["3x3", "5x5", "5x3"],
+            answers: ["3x3", "3 x 3"],
+            explanation: "$U^T$ berukuran $3 \\times 5$ dan $U$ berukuran $5 \\times 3$, sehingga $U^T U$ berukuran <strong>$3 \\times 3$</strong> ($I_3$)."
+          },
+          {
+            id: "6.3",
+            question: "Dalam masalah <em>least-squares</em> $A\\mathbf{x} = \\mathbf{b}$ (inkonsisten), persamaan normal yang harus diselesaikan adalah $(A^T A)\\hat{\\mathbf{x}} = \\dots$",
+            hint: "Ketik ruas kanannya, misal: A^T b",
+            chips: ["A^T b", "b", "A b"],
+            answers: ["a^t b", "a^tb", "atb", "a^t * b"],
+            explanation: "Normal equations untuk masalah <em>least-squares</em> adalah $(A^T A)\\hat{\\mathbf{x}} = \\mathbf{A^T b}$."
+          },
+          {
+            id: "6.4",
+            question: "Jika $W$ adalah subruang berdimensi $3$ di dalam $\\mathbb{R}^7$, berapakah dimensi dari komplemen ortogonalnya ($\\dim W^\\perp$)?",
+            hint: "Ingat: dim(W) + dim(W^perp) = n",
+            chips: ["4", "3", "7", "10"],
+            answers: ["4"],
+            explanation: "Untuk setiap subruang $W \\subseteq \\mathbb{R}^n$, berlaku $\\dim(W) + \\dim(W^\\perp) = n$. Jadi $\\dim(W^\\perp) = 7 - 3 = \\mathbf{4}$."
+          },
+          {
+            id: "6.5",
+            question: "Tentukan proyeksi ortogonal vektor $\\mathbf{y} = \\begin{bmatrix} 7 \\\\ 6 \\end{bmatrix}$ pada vektor $\\mathbf{u} = \\begin{bmatrix} 4 \\\\ 2 \\end{bmatrix}$!",
+            hint: "Ketik dalam format [a, b], misal [8, 4]",
+            chips: ["[8, 4]", "[4, 2]", "[2, 1]"],
+            answers: ["[8, 4]", "[8,4]", "8, 4"],
+            explanation: "$\\text{proj}_{\\mathbf{u}}(\\mathbf{y}) = \\dfrac{\\mathbf{y} \\cdot \\mathbf{u}}{\\mathbf{u} \\cdot \\mathbf{u}}\\mathbf{u} = \\dfrac{7(4) + 6(2)}{4^2 + 2^2}\\begin{bmatrix} 4 \\\\ 2 \\end{bmatrix} = \\dfrac{40}{20}\\begin{bmatrix} 4 \\\\ 2 \\end{bmatrix} = \\mathbf{[8, 4]^T}$."
+          }
+        ]
+      },
+      {
+        id: "7",
+        shortTitle: "Chapter 7",
+        subtitle: "Sec 7.1 – 7.4",
+        title: "Chapter 7: Symmetric Matrices, Quadratic Forms & SVD",
+        keywords: "symmetric matrix orthogonal diagonalization spectral theorem quadratic form principal axes positive definite negative definite indefinite svd singular value",
+        sections: [
+          {
+            heading: "1. Matriks Simetris & Teorema Spektral (Sec 7.1)",
+            intuition: "Matriks simetris ($A^T = A$) adalah 'raja' dari semua matriks persegi di aljabar linear: eigenvalue-nya selalu bilangan real (tidak pernah imajiner!), selalu bisa didiagonalisasi, dan sumbu-sumbu eigenvector-nya selalu tegak lurus sempurna satu sama lain!",
+            bullets: [
+              "<strong>Teorema 1 (Ortogonalitas Eigenvector):</strong> Jika $A$ adalah matriks simetris, maka dua eigenvector yang berasal dari eigenvalue berbeda <strong>pasti saling ortogonal</strong> ($\\mathbf{v}_1 \\cdot \\mathbf{v}_2 = 0$).",
+              "<strong>Teorema 2 (Orthogonal Diagonalization):</strong> Matriks $A_{n \\times n}$ dapat didiagonalisasi secara ortogonal ($A = PDP^T$, dengan $P$ matriks ortogonal sehingga $P^{-1} = P^T$) $\\iff A$ adalah matriks <strong>SIMETRIS</strong>.",
+              "<strong>Prosedur Diagonalisasi Ortogonal $A = PDP^T$:</strong><br/>1) Cari semua eigenvalue dan basis untuk masing-masing eigenspace.<br/>2) Jika ada eigenspace berdimensi $\\ge 2$, terapkan <strong>Gram-Schmidt</strong> pada basis eigenspace tersebut agar vektor-vektor di dalamnya saling ortogonal.<br/>3) Normalisasi seluruh eigenvector menjadi vektor satuan (<em>orthonormal</em>) untuk menyusun kolom-kolom $P$.",
+              "<strong>Dekomposisi Spektral (Spectral Decomposition):</strong> $A = \\lambda_1 \\mathbf{u}_1\\mathbf{u}_1^T + \\lambda_2 \\mathbf{u}_2\\mathbf{u}_2^T + \\cdots + \\lambda_n \\mathbf{u}_n\\mathbf{u}_n^T$ (menguraikan $A$ menjadi jumlah matriks proyeksi berpangkat 1)."
+            ],
+            pitfall: "Jika eigenvalue matriks simetris memiliki multiplisitas $\\ge 2$, dua vektor basis yang kamu temukan dari $(A - \\lambda I)\\mathbf{x} = \\mathbf{0}$ <strong>belum tentu otomatis ortogonal</strong>! Kamu wajib menerapkan Gram-Schmidt di dalam eigenspace tersebut sebelum normalisasi."
+          },
+          {
+            heading: "2. Quadratic Forms & Principal Axes Theorem (Sec 7.2)",
+            intuition: "Persamaan elips atau hiperbola yang miring seperti $x_1^2 - 8x_1x_2 - 5x_2^2 = 16$ memiliki suku campuran $x_1 x_2$. Dengan memutar sumbu koordinat sejajar dengan eigenvector matriks simetrisnya ($\\mathbf{x} = P\\mathbf{y}$), suku miring tersebut hilang total!",
+            bullets: [
+              "<strong>Bentuk Kuadratik:</strong> $Q(\\mathbf{x}) = \\mathbf{x}^T A \\mathbf{x} = \\sum_{i=1}^n a_{ii} x_i^2 + 2\\sum_{i < j} a_{ij} x_i x_j$, dengan $A$ matriks <strong>SIMETRIS</strong>.",
+              "<strong>Aturan Menyusun $A$ dari $Q(\\mathbf{x})$:</strong><br/>• Koefisien suku kuadrat $x_i^2$ diletakkan pada diagonal utama $a_{ii}$.<br/>• Koefisien suku campuran (<em>cross-product</em>) $x_i x_j$ ($i \\neq j$) <strong>DIBAGI DUA</strong> secara adil ke entri $a_{ij}$ dan $a_{ji}$.",
+              "<strong>The Principal Axes Theorem (Teorema 4):</strong> Jika $A = PDP^T$, maka perubahan variabel ortogonal $\\mathbf{x} = P\\mathbf{y}$ mengubah bentuk kuadratik menjadi tanpa suku campuran: $$Q(\\mathbf{x}) = \\mathbf{y}^T D \\mathbf{y} = \\lambda_1 y_1^2 + \\lambda_2 y_2^2 + \\cdots + \\lambda_n y_n^2$$ Kolom-kolom $P$ disebut <em>principal axes</em> (sumbu utama)."
+            ],
+            pitfall: "Kesalahan klasik: lupa membagi $2$ koefisien suku campuran $x_i x_j$ saat menulis matriks $A$. Ingat bahwa dalam $\\mathbf{x}^T A \\mathbf{x}$, suku $x_1 x_2$ muncul dua kali ($a_{12}x_1x_2 + a_{21}x_2x_1 = 2a_{12}x_1x_2$)."
+          },
+          {
+            heading: "3. Klasifikasi Definiteness, Optimasi Terkendala, & Pengantar SVD (Sec 7.2 – 7.4)",
+            intuition: "Dalam kalkulus peubah banyak dan <em>machine learning</em>, menentukan apakah titik kritis adalah minimum lokal (lembah mangkuk), maksimum lokal (puncak bukit), atau titik pelana (<em>saddle point</em>) ditentukan langsung oleh tanda eigenvalue matriks Hessian simetrisnya!",
+            bullets: [
+              "<strong>Klasifikasi Definiteness (Teorema 5):</strong><br/>• <strong>Positive Definite</strong> ($Q(\\mathbf{x}) > 0$ untuk semua $\\mathbf{x} \\neq \\mathbf{0}$) $\\iff$ semua eigenvalue $\\lambda_i > 0$.<br/>• <strong>Positive Semidefinite</strong> ($Q(\\mathbf{x}) \\ge 0$ untuk semua $\\mathbf{x}$) $\\iff$ semua eigenvalue $\\lambda_i \\ge 0$.<br/>• <strong>Negative Definite</strong> ($Q(\\mathbf{x}) < 0$ untuk semua $\\mathbf{x} \\neq \\mathbf{0}$) $\\iff$ semua eigenvalue $\\lambda_i < 0$.<br/>• <strong>Indefinite</strong> ($Q(\\mathbf{x})$ bisa positif maupun negatif) $\\iff A$ punya eigenvalue positif <strong>DAN</strong> negatif.",
+              "<strong>Optimasi Terkendala pada Bola Satuan $\\|\\mathbf{x}\\| = 1$ (Sec 7.3):</strong> Nilai maksimum dari $Q(\\mathbf{x}) = \\mathbf{x}^T A \\mathbf{x}$ dengan kendala $\\|\\mathbf{x}\\| = 1$ adalah <strong>$\\lambda_{\\max}$</strong> (dicapai saat $\\mathbf{x} = \\mathbf{u}_{\\max}$), dan nilai minimumnya adalah <strong>$\\lambda_{\\min}$</strong> (dicapai saat $\\mathbf{x} = \\mathbf{u}_{\\min}$).",
+              "<strong>Singular Value Decomposition / SVD (Sec 7.4):</strong> Setiap matriks persegi panjang $A_{m \\times n}$ (tidak harus persegi!) dapat difaktorkan menjadi $A = U \\Sigma V^T$, di mana $U_{m \\times m}$ dan $V_{n \\times n}$ matriks ortogonal, serta $\\Sigma_{m \\times n}$ memuat <strong>singular values</strong> $\\sigma_i = \\sqrt{\\lambda_i(A^T A)} \\ge 0$ di diagonal utamanya."
+            ],
+            pitfall: "SVD berlaku untuk <strong>SEMUA matriks $m \\times n$</strong> (termasuk matriks tidak persegi atau tidak diagonalizable), sedangkan $A = PDP^T$ hanya berlaku untuk <strong>matriks persegi simetris</strong>."
+          }
+        ],
+        examples: [
+          {
+            difficulty: "Dasar",
+            header: "Contoh 7.1: Principal Axes Theorem & Klasifikasi Definiteness (Sec 7.2)",
+            problem: "Diberikan bentuk kuadratik $Q(\\mathbf{x}) = x_1^2 - 8x_1x_2 - 5x_2^2$.<br/>a) Tentukan matriks simetris $A$ dari $Q(\\mathbf{x})$.<br/>b) Lakukan perubahan variabel ortogonal $\\mathbf{x} = P\\mathbf{y}$ untuk menghilangkan suku <em>cross-product</em>, lalu tentukan jenis <em>definiteness</em>-nya!",
+            steps: [
+              {
+                title: "a) Menyusun matriks simetris $A$",
+                content: "Koefisien $x_1^2 = 1$ dan $x_2^2 = -5$ diletakkan pada diagonal utama. Koefisien $x_1x_2 = -8$ dibagi $2$ menjadi $-4$ dan $-4$: $$A = \\begin{bmatrix} 1 & -4 \\\\ -4 & -5 \\end{bmatrix}$$"
+              },
+              {
+                title: "b) Cari eigenvalue & eigenvector satuan (orthonormal)",
+                content: "$$\\det\\begin{bmatrix} 1 - \\lambda & -4 \\\\ -4 & -5 - \\lambda \\end{bmatrix} = (1 - \\lambda)(-5 - \\lambda) - 16 = \\lambda^2 + 4\\lambda - 21 = 0$$ $$(\\lambda - 3)(\\lambda + 7) = 0 \\implies \\lambda_1 = 3, \\quad \\lambda_2 = -7$$ <ul class='list-disc pl-5 space-y-1 mt-2'><li>Untuk $\\lambda_1 = 3$: $(A - 3I)\\mathbf{x} = \\begin{bmatrix} -2 & -4 \\\\ -4 & -8 \\end{bmatrix}\\mathbf{x} = \\mathbf{0} \\implies \\mathbf{v}_1 = \\begin{bmatrix} 2 \\\\ -1 \\end{bmatrix} \\implies \\mathbf{u}_1 = \\begin{bmatrix} 2/\\sqrt{5} \\\\ -1/\\sqrt{5} \\end{bmatrix}$.</li><li>Untuk $\\lambda_2 = -7$: $(A + 7I)\\mathbf{x} = \\begin{bmatrix} 8 & -4 \\\\ -4 & 2 \\end{bmatrix}\\mathbf{x} = \\mathbf{0} \\implies \\mathbf{v}_2 = \\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix} \\implies \\mathbf{u}_2 = \\begin{bmatrix} 1/\\sqrt{5} \\\\ 2/\\sqrt{5} \\end{bmatrix}$.</li></ul>"
+              },
+              {
+                title: "c) Bentuk kuadratik baru & jenis definiteness",
+                content: "Dengan $P = \\begin{bmatrix} 2/\\sqrt{5} & 1/\\sqrt{5} \\\\ -1/\\sqrt{5} & 2/\\sqrt{5} \\end{bmatrix}$ dan $\\mathbf{x} = P\\mathbf{y}$, diperoleh: $$Q(\\mathbf{x}) = 3y_1^2 - 7y_2^2$$ Karena terdapat eigenvalue positif ($3$) dan negatif ($-7$), maka $Q(\\mathbf{x})$ bersifat <strong>INDEFINITE</strong> (secara geometris, kurva $3y_1^2 - 7y_2^2 = c$ membentuk <strong>hiperbola</strong>)."
+              }
+            ]
+          },
+          {
+            difficulty: "Menengah",
+            header: "Contoh 7.2: Diagonalisasi Ortogonal Matriks Simetris $3 \\times 3$ (Sec 7.1)",
+            problem: "Diagonalisasi secara ortogonal ($A = PDP^T$) matriks simetris berikut: $$A = \\begin{bmatrix} 3 & -2 & 4 \\\\ -2 & 6 & 2 \\\\ 4 & 2 & 3 \\end{bmatrix}$$ (Petunjuk: persamaan karakteristiknya adalah $-(\\lambda - 7)^2(\\lambda + 2) = 0$).",
+            steps: [
+              {
+                title: "Langkah 1: Cari basis ortonormal untuk eigenspace $\\lambda_1 = 7$ ($\\text{AM} = 2$)",
+                content: "$$(A - 7I)\\mathbf{x} = \\begin{bmatrix} -4 & -2 & 4 \\\\ -2 & -1 & 2 \\\\ 4 & 2 & -4 \\end{bmatrix}\\mathbf{x} = \\mathbf{0} \\implies 2x_1 + x_2 - 2x_3 = 0$$ Dua vektor basis awal: $\\mathbf{v}_1 = \\begin{bmatrix} 1 \\\\ 0 \\\\ 1 \\end{bmatrix}$ dan $\\mathbf{v}_2 = \\begin{bmatrix} -1 \\\\ 2 \\\\ 0 \\end{bmatrix}$. Perhatikan $\\mathbf{v}_1 \\cdot \\mathbf{v}_2 = -1 \\neq 0$, sehingga wajib pakai <strong>Gram-Schmidt</strong>: $$\\mathbf{w}_2 = \\mathbf{v}_2 - \\frac{\\mathbf{v}_2 \\cdot \\mathbf{v}_1}{\\mathbf{v}_1 \\cdot \\mathbf{v}_1}\\mathbf{v}_1 = \\begin{bmatrix} -1 \\\\ 2 \\\\ 0 \\end{bmatrix} - \\frac{-1}{2}\\begin{bmatrix} 1 \\\\ 0 \\\\ 1 \\end{bmatrix} = \\begin{bmatrix} -1/2 \\\\ 2 \\\\ 1/2 \\end{bmatrix} \\xrightarrow{\\times 2} \\tilde{\\mathbf{w}}_2 = \\begin{bmatrix} -1 \\\\ 4 \\\\ 1 \\end{bmatrix}$$ Normalisasi keduanya: $\\mathbf{u}_1 = \\frac{1}{\\sqrt{2}}\\begin{bmatrix} 1 \\\\ 0 \\\\ 1 \\end{bmatrix}$ dan $\\mathbf{u}_2 = \\frac{1}{3\\sqrt{2}}\\begin{bmatrix} -1 \\\\ 4 \\\\ 1 \\end{bmatrix}$."
+              },
+              {
+                title: "Langkah 2: Cari eigenvector satuan untuk $\\lambda_2 = -2$",
+                content: "$$(A + 2I)\\mathbf{x} = \\begin{bmatrix} 5 & -2 & 4 \\\\ -2 & 8 & 2 \\\\ 4 & 2 & 5 \\end{bmatrix}\\mathbf{x} = \\mathbf{0} \\sim \\begin{bmatrix} 1 & 0 & 1 \\\\ 0 & 1 & 1/2 \\\\ 0 & 0 & 0 \\end{bmatrix}\\mathbf{x} = \\mathbf{0} \\implies \\mathbf{v}_3 = \\begin{bmatrix} -2 \\\\ -1 \\\\ 2 \\end{bmatrix}$$ Karena $\\|\\mathbf{v}_3\\| = \\sqrt{4+1+4} = 3$, maka $\\mathbf{u}_3 = \\frac{1}{3}\\begin{bmatrix} -2 \\\\ -1 \\\\ 2 \\end{bmatrix}$ (otomatis ortogonal terhadap $\\mathbf{u}_1, \\mathbf{u}_2$!)."
+              },
+              {
+                title: "Langkah 3: Susun matriks ortogonal $P$ dan diagonal $D$",
+                content: "$$P = \\begin{bmatrix} 1/\\sqrt{2} & -1/(3\\sqrt{2}) & -2/3 \\\\ 0 & 4/(3\\sqrt{2}) & -1/3 \\\\ 1/\\sqrt{2} & 1/(3\\sqrt{2}) & 2/3 \\end{bmatrix}, \\qquad D = \\begin{bmatrix} 7 & 0 & 0 \\\\ 0 & 7 & 0 \\\\ 0 & 0 & -2 \\end{bmatrix}$$"
+              }
+            ]
+          },
+          {
+            difficulty: "HOTS / Ujian",
+            header: "Contoh 7.3: Optimasi Terkendala pada Lingkaran Satuan & Nilai Singular (Sec 7.3 – 7.4)",
+            problem: "a) Tentukan nilai maksimum dan minimum dari fungsi kuadratik $Q(x_1, x_2) = 9x_1^2 + 4x_1x_2 + 6x_2^2$ dengan kendala $x_1^2 + x_2^2 = 1$, serta tentukan titik $(x_1, x_2)$ yang mencapai nilai maksimum tersebut!<br/>b) Berapakah nilai-nilai singular (<em>singular values</em>) dari matriks $B = \\begin{bmatrix} 3 & 0 \\\\ 0 & -2 \\\\ 0 & 0 \\end{bmatrix}$?",
+            steps: [
+              {
+                title: "a) Cari eigenvalue dari matriks simetris $A = \\begin{bmatrix} 9 & 2 \\\\ 2 & 6 \\end{bmatrix}$",
+                content: "$$\\det\\begin{bmatrix} 9 - \\lambda & 2 \\\\ 2 & 6 - \\lambda \\end{bmatrix} = (9 - \\lambda)(6 - \\lambda) - 4 = \\lambda^2 - 15\\lambda + 50 = (\\lambda - 10)(\\lambda - 5) = 0$$ Diperoleh $\\lambda_{\\max} = 10$ dan $\\lambda_{\\min} = 5$.<br/>Dengan kendala $\\|\\mathbf{x}\\|^2 = x_1^2 + x_2^2 = 1$, maka <strong>nilai maksimum $= 10$</strong> dan <strong>nilai minimum $= 5$</strong>.<br/>Untuk $\\lambda = 10$: $(A - 10I)\\mathbf{x} = \\begin{bmatrix} -1 & 2 \\\\ 2 & -4 \\end{bmatrix}\\mathbf{x} = \\mathbf{0} \\implies \\mathbf{v}_{\\max} = \\begin{bmatrix} 2 \\\\ 1 \\end{bmatrix} \\implies \\mathbf{u}_{\\max} = \\pm\\begin{bmatrix} 2/\\sqrt{5} \\\\ 1/\\sqrt{5} \\end{bmatrix}$."
+              },
+              {
+                title: "b) Menghitung Singular Values dari $B$",
+                content: "Hitung $B^T B = \\begin{bmatrix} 3 & 0 & 0 \\\\ 0 & -2 & 0 \\end{bmatrix} \\begin{bmatrix} 3 & 0 \\\\ 0 & -2 \\\\ 0 & 0 \\end{bmatrix} = \\begin{bmatrix} 9 & 0 \\\\ 0 & 4 \\end{bmatrix}$.<br/>Eigenvalue dari $B^T B$ adalah $\\lambda_1 = 9$ dan $\\lambda_2 = 4$, sehingga singular values-nya adalah $\\sigma_1 = \\sqrt{9} = \\mathbf{3}$ dan $\\sigma_2 = \\sqrt{4} = \\mathbf{2}$."
+              }
+            ]
+          }
+        ],
+        quiz: [
+          {
+            id: "7.1",
+            question: "Diketahui bentuk kuadratik di $\\mathbb{R}^3$: $$Q(\\mathbf{x}) = 5x_1^2 + 3x_2^2 + 2x_3^2 - x_1x_2 + 8x_2x_3$$ Berapakah nilai entri baris-2 kolom-3 ($a_{23}$) pada matriks simetris $A$?",
+            hint: "Ketik angkanya saja",
+            chips: ["4", "8", "-0.5", "2"],
+            answers: ["4", "4.0"],
+            explanation: "Koefisien suku $x_2 x_3$ adalah $8$. Agar matriks $A$ simetris, koefisien tersebut dibagi $2$ rata ke $a_{23}$ dan $a_{32}$, sehingga $a_{23} = 8 / 2 = \\mathbf{4}$."
+          },
+          {
+            id: "7.2",
+            question: "Suatu matriks simetris $A$ berukuran $3 \\times 3$ memiliki eigenvalue $\\lambda = 4, 2,$ dan $7$. Apa jenis <em>definiteness</em> dari bentuk kuadratik $\\mathbf{x}^T A \\mathbf{x}$?",
+            hint: "Ketik: positive definite, negative definite, atau indefinite",
+            chips: ["positive definite", "negative definite", "indefinite"],
+            answers: ["positive definite"],
+            explanation: "Semua eigenvalue ($4, 2, 7$) bernilai positif ($> 0$), sehingga bentuk kuadratiknya adalah <strong>positive definite</strong>."
+          },
+          {
+            id: "7.3",
+            question: "Jika $P$ adalah matriks ortogonal yang mendiagonalisasi matriks simetris $A$ ($A = PDP^T$), maka $P^{-1}$ sama dengan matriks apa?",
+            hint: "Ketik: P^T",
+            chips: ["P^T", "P", "-P", "D"],
+            answers: ["p^t", "pt", "transpose p"],
+            explanation: "Matriks ortogonal memiliki kolom-kolom ortonormal sehingga $P^T P = I$, yang berarti $P^{-1} = \\mathbf{P^T}$."
+          },
+          {
+            id: "7.4",
+            question: "Jika $A$ adalah matriks simetris dengan eigenvalue $\\lambda = -3, 2, 8$, berapakah nilai maksimum dari $Q(\\mathbf{x}) = \\mathbf{x}^T A \\mathbf{x}$ pada bola satuan $\\|\\mathbf{x}\\| = 1$?",
+            hint: "Ketik angkanya saja",
+            chips: ["8", "-3", "2", "11"],
+            answers: ["8", "8.0"],
+            explanation: "Pada bola satuan $\\|\\mathbf{x}\\| = 1$, nilai maksimum bentuk kuadratik simetris sama dengan eigenvalue terbesarnya, yaitu $\\lambda_{\\max} = \\mathbf{8}$."
+          },
+          {
+            id: "7.5",
+            question: "Apakah matriks non-persegi berukuran $4 \\times 2$ memiliki <em>Singular Value Decomposition</em> ($A = U\\Sigma V^T$)?",
+            hint: "Ketik: ya atau tidak",
+            chips: ["ya", "tidak"],
+            answers: ["ya", "yes"],
+            explanation: "<strong>Ya!</strong> Setiap matriks real berukuran $m \\times n$ sembarang (persegi maupun persegi panjang) pasti memiliki dekomposisi nilai singular $A = U\\Sigma V^T$."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // DATA BANK RUMUS & TEOREMA KUNCI (MODAL CHEAT SHEET)
+    // =========================================================================
+    const FORMULA_BANK = [
+      {
+        ch: "Chapter 1: SPL & Transformasi Linear",
+        items: [
+          "Konsistensi SPL: RREF $[A \\mid \\mathbf{b}]$ tidak punya baris $[0\\ \\cdots\\ 0 \\mid b]$ dengan $b \\neq 0$.",
+          "Solusi Umum Non-Homogen: $\\mathbf{x} = \\mathbf{p} + \\mathbf{v}_h$ ($\\mathbf{p}$ solusi khusus $A\\mathbf{x}=\\mathbf{b}$, $\\mathbf{v}_h$ solusi homogen $A\\mathbf{x}=\\mathbf{0}$).",
+          "Matriks Standar $T(\\mathbf{x}) = A\\mathbf{x}$: $A = [T(\\mathbf{e}_1)\\ \\cdots\\ T(\\mathbf{e}_n)]$. Rotasi $\\theta$: $\\begin{bmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{bmatrix}$.",
+          "<strong>Onto</strong> $\\iff$ pivot di setiap baris $A$. &nbsp;|&nbsp; <strong>One-to-One</strong> $\\iff$ pivot di setiap kolom $A$."
+        ]
+      },
+      {
+        ch: "Chapter 2: Aljabar Matriks & IMT",
+        items: [
+          "Transpose & Invers Perkalian (urutan berbalik!): $(AB)^T = B^T A^T$ dan $(AB)^{-1} = B^{-1}A^{-1}$.",
+          "Invers $2 \\times 2$: $\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}^{-1} = \\dfrac{1}{ad - bc} \\begin{bmatrix} d & -b \\\\ -c & a \\end{bmatrix}$. Gauss-Jordan: $[A \\mid I_n] \\sim [I_n \\mid A^{-1}]$.",
+          "<strong>IMT ($A_{n \\times n}$):</strong> $A$ invertible $\\iff \\text{RREF}(A) = I_n \\iff n$ pivot $\\iff A\\mathbf{x}=\\mathbf{0}$ trivial $\\iff$ one-to-one & onto $\\iff A^T$ invertible."
+        ]
+      },
+      {
+        ch: "Chapter 3: Determinan & Geometri",
+        items: [
+          "ERO pada Determinan: $R_i + kR_j \\implies \\det$ tetap; $R_i \\leftrightarrow R_j \\implies -\\det$; $kR_i \\implies k\\det$.",
+          "Sifat Utama: $\\det(AB) = \\det(A)\\det(B)$, $\\det(A^T) = \\det(A)$, $\\det(kA_{n\\times n}) = k^n\\det(A)$, $\\det(A^{-1}) = \\dfrac{1}{\\det A}$.",
+          "Cramer's Rule: $x_i = \\dfrac{\\det A_i(\\mathbf{b})}{\\det A}$. &nbsp;|&nbsp; Luas/Volume Transformasi: $\\text{Vol}(T(S)) = |\\det A| \\cdot \\text{Vol}(S)$."
+        ]
+      },
+      {
+        ch: "Chapter 4: Ruang Vektor, Dimensi & Rank",
+        items: [
+          "Basis $\\text{Col } A$: kolom pivot dari <strong>matriks asli $A$</strong>. &nbsp;|&nbsp; Basis $\\text{Row } A$: baris tak-nol dari REF.",
+          "<strong>The Rank Theorem ($A_{m \\times n}$):</strong> $\\text{rank}(A) + \\dim(\\text{Nul } A) = n$, dengan $\\text{rank}(A) = \\dim(\\text{Col } A) = \\dim(\\text{Row } A)$.",
+          "Dimensi: $\\dim(\\mathbb{R}^n) = n$, $\\dim(\\mathbb{P}_n) = n + 1$, $\\dim(M_{m \\times n}) = mn$. Perubahan Basis: $[P_{\\mathcal{C}} \\mid P_{\\mathcal{B}}] \\sim [I \\mid P_{\\mathcal{C} \\leftarrow \\mathcal{B}}]$."
+        ]
+      },
+      {
+        ch: "Chapter 5: Eigenvalues & Diagonalisasi",
+        items: [
+          "Persamaan Karakteristik: $\\det(A - \\lambda I) = 0$. Untuk $2 \\times 2$: $\\lambda_1 + \\lambda_2 = \\text{tr}(A)$ dan $\\lambda_1\\lambda_2 = \\det(A)$.",
+          "Diagonalisasi: $A = PDP^{-1} \\iff A_{n \\times n}$ punya $n$ eigenvector bebas linear. Pangkat: $A^k = P D^k P^{-1}$.",
+          "$\\mathcal{B}$-Matrix Transformasi: $[T]_{\\mathcal{B}} = P_{\\mathcal{B}}^{-1} A P_{\\mathcal{B}}$."
+        ]
+      },
+      {
+        ch: "Chapter 6: Ortogonalitas, Gram-Schmidt & Least-Squares",
+        items: [
+          "Komplemen Ortogonal: $(\\text{Row } A)^\\perp = \\text{Nul } A$, $(\\text{Col } A)^\\perp = \\text{Nul}(A^T)$, $\\dim W + \\dim W^\\perp = n$.",
+          "Proyeksi Ortogonal: $\\hat{\\mathbf{y}} = \\sum \\dfrac{\\mathbf{y} \\cdot \\mathbf{u}_i}{\\mathbf{u}_i \\cdot \\mathbf{u}_i}\\mathbf{u}_i$ (atau $UU^T\\mathbf{y}$ jika kolom $U$ ortonormal). Jarak terdekat $= \\|\\mathbf{y} - \\hat{\\mathbf{y}}\\|$.",
+          "Gram-Schmidt: $\\mathbf{v}_k = \\mathbf{x}_k - \\sum_{j=1}^{k-1} \\dfrac{\\mathbf{x}_k \\cdot \\mathbf{v}_j}{\\mathbf{v}_j \\cdot \\mathbf{v}_j}\\mathbf{v}_j$. Faktorisasi $A = QR$ dengan $R = Q^T A$.",
+          "Normal Equations (Least-Squares): $(A^T A)\\hat{\\mathbf{x}} = A^T\\mathbf{b}$ (atau $R\\hat{\\mathbf{x}} = Q^T\\mathbf{b}$)."
+        ]
+      },
+      {
+        ch: "Chapter 7: Matriks Simetris, Bentuk Kuadratik & SVD",
+        items: [
+          "Matriks Simetris ($A^T = A$): selalu bisa didiagonalisasi secara ortogonal $A = PDP^T$ ($P^{-1} = P^T$).",
+          "Bentuk Kuadratik $Q(\\mathbf{x}) = \\mathbf{x}^T A \\mathbf{x}$: koefisien $x_i x_j$ dibagi $2$ ke $a_{ij}$ dan $a_{ji}$. Substitusi $\\mathbf{x} = P\\mathbf{y} \\implies Q = \\sum \\lambda_i y_i^2$.",
+          "Definiteness: semua $\\lambda_i > 0 \\implies$ Positive Definite; semua $\\lambda_i < 0 \\implies$ Negative Definite; campuran $+$ dan $- \\implies$ Indefinite.",
+          "Optimasi pada $\\|\\mathbf{x}\\| = 1$: $\\max Q(\\mathbf{x}) = \\lambda_{\\max}$, $\\min Q(\\mathbf{x}) = \\lambda_{\\min}$. SVD umum: $A = U\\Sigma V^T$ dengan $\\sigma_i = \\sqrt{\\lambda_i(A^T A)}$."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE APLIKASI + PENYIMPANAN LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'linalg_geom_progress_v2';
+
+    let state = {
+      mode: 'chapter', // 'chapter' atau 'simulasi'
+      activeChapterId: '1',
+      activeTab: 'summary', // 'summary', 'examples', 'quiz'
+      searchQuery: '',
+      revealedExamples: {}, // { "1-0": true }
+      revealedHints: {},    // { "chapter-1.1": true }
+      chapterAnswers: {},   // { "1.1": { userAnswer: "0", isCorrect: true, checked: true } }
+      simAnswers: {},
+      activeSimIndex: 0
+    };
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.chapterAnswers) state.chapterAnswers = parsed.chapterAnswers;
+          if (parsed.simAnswers) state.simAnswers = parsed.simAnswers;
+        }
+      } catch (e) {
+        // Abaikan error storage jika diblokir browser
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          chapterAnswers: state.chapterAnswers,
+          simAnswers: state.simAnswers
+        }));
+      } catch (e) {
+        // Abaikan error storage
+      }
+    }
+
+    // Flatten semua 35 soal
+    const ALL_QUESTIONS = MODULES.flatMap(mod =>
+      mod.quiz.map(q => ({
+        ...q,
+        chapterId: mod.id,
+        chapterShort: mod.shortTitle,
+        chapterTitle: mod.title
+      }))
+    );
+
+    // =========================================================================
+    // HELPER RENDER KATEX
+    // =========================================================================
+    function renderMath(container = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(container, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION, SEARCH & PROGRESS UPDATE
+    // =========================================================================
+    function handleSearchInput(val) {
+      state.searchQuery = val.trim().toLowerCase();
+      updateSidebarAndProgress();
+    }
+
+    function updateSidebarAndProgress() {
+      const navEl = document.getElementById('sidebar-nav');
+      const totalQ = ALL_QUESTIONS.length;
+      let totalCorrect = 0;
+
+      MODULES.forEach(mod => {
+        mod.quiz.forEach(q => {
+          const rec = state.chapterAnswers[q.id];
+          if (rec && rec.checked && rec.isCorrect) {
+            totalCorrect++;
+          }
+        });
+      });
+
+      const pct = Math.round((totalCorrect / totalQ) * 100);
+      document.getElementById('sidebar-progress-text').textContent = `${totalCorrect} / ${totalQ} Benar (${pct}%)`;
+      document.getElementById('sidebar-progress-bar').style.width = `${pct}%`;
+      document.getElementById('mobile-score-badge').textContent = `${totalCorrect}/${totalQ}`;
+
+      const filteredModules = MODULES.filter(mod => {
+        if (!state.searchQuery) return true;
+        const haystack = `${mod.title} ${mod.subtitle} ${mod.keywords}`.toLowerCase();
+        return haystack.includes(state.searchQuery);
+      });
+
+      if (filteredModules.length === 0) {
+        navEl.innerHTML = `<div class="p-4 text-xs text-center text-slate-400">Topik tidak ditemukan.</div>`;
+        return;
+      }
+
+      navEl.innerHTML = filteredModules.map(mod => {
+        const isActive = state.mode === 'chapter' && state.activeChapterId === mod.id;
+        const chCorrect = mod.quiz.filter(q => state.chapterAnswers[q.id]?.isCorrect).length;
+        const chTotal = mod.quiz.length;
+
+        return `
+          <button onclick="selectChapter('${mod.id}')"
+            class="w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-start justify-between gap-2 group ${
+              isActive
+                ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-semibold ring-1 ring-indigo-200 dark:ring-indigo-800'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+            }">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-1.5 py-0.5 rounded-md ${
+                  isActive
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 group-hover:bg-indigo-100 dark:group-hover:bg-slate-700'
+                }">Ch. ${mod.id}</span>
+                <span class="text-xs text-slate-400 dark:text-slate-500">${mod.subtitle}</span>
+              </div>
+              <p class="text-xs mt-1 line-clamp-1 ${isActive ? 'text-indigo-900 dark:text-indigo-100' : 'text-slate-600 dark:text-slate-400'}">
+                ${mod.title.replace(/^Chapter \d+:\s*/, '')}
+              </p>
+            </div>
+            <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full mt-0.5 ${
+              chCorrect === chTotal
+                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
+                : chCorrect > 0
+                ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'
+                : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+            }">
+              ${chCorrect}/${chTotal}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectChapter(id) {
+      state.mode = 'chapter';
+      state.activeChapterId = id;
+      closeMobileDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function selectTab(tab) {
+      state.activeTab = tab;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function selectMode(mode) {
+      state.mode = mode;
+      closeMobileDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function toggleExampleSteps(key) {
+      state.revealedExamples[key] = !state.revealedExamples[key];
+      renderApp();
+    }
+
+    function toggleHint(key) {
+      state.revealedHints[key] = !state.revealedHints[key];
+      renderApp();
+    }
+
+    // =========================================================================
+    // RENDER CHAPTER VIEW
+    // =========================================================================
+    function renderChapterView() {
+      const mod = MODULES.find(m => m.id === state.activeChapterId);
+      const chCorrect = mod.quiz.filter(q => state.chapterAnswers[q.id]?.isCorrect).length;
+      const chChecked = mod.quiz.filter(q => state.chapterAnswers[q.id]?.checked).length;
+
+      let tabContentHTML = '';
+
+      if (state.activeTab === 'summary') {
+        tabContentHTML = `
+          <div class="space-y-6">
+            ${mod.sections.map(sec => `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/90 dark:border-slate-800 shadow-xs">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                  ${sec.heading}
+                </h3>
+
+                ${sec.intuition ? `
+                  <div class="mb-4 p-3.5 rounded-xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 text-xs sm:text-sm text-sky-950 dark:text-sky-200 leading-relaxed">
+                    <span class="font-bold text-sky-700 dark:text-sky-300">💡 Intuisi Geometris & Konsep:</span> ${sec.intuition}
+                  </div>
+                ` : ''}
+
+                <ul class="space-y-3.5 text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
+                  ${sec.bullets.map(b => `
+                    <li class="flex items-start gap-3">
+                      <span class="mt-2 w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
+                      <div class="min-w-0 flex-1 overflow-x-auto">${b}</div>
+                    </li>
+                  `).join('')}
+                </ul>
+
+                ${sec.pitfall ? `
+                  <div class="mt-4 p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed">
+                    <span class="font-bold text-amber-700 dark:text-amber-300">⚠️ Jebakan Ujian:</span> ${sec.pitfall}
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+
+            <div class="flex justify-end pt-2">
+              <button onclick="selectTab('examples')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">
+                Lihat ${mod.examples.length} Contoh Soal & Pembahasan
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'examples') {
+        tabContentHTML = `
+          <div class="space-y-6">
+            ${mod.examples.map((ex, idx) => {
+              const exKey = `${mod.id}-${idx}`;
+              // Secara default terbuka untuk contoh pertama, dan bisa di-toggle semua
+              const isOpen = state.revealedExamples[exKey] !== undefined ? state.revealedExamples[exKey] : (idx === 0);
+              const badgeColor =
+                ex.difficulty === 'Dasar'
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                  : ex.difficulty === 'Menengah'
+                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
+                  : 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300';
+
+              return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                  <div class="p-5 sm:p-6 bg-gradient-to-br from-indigo-50/70 to-slate-50 dark:from-indigo-950/40 dark:to-slate-900 border-b border-slate-200/80 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                      <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-600 text-white">
+                        ${ex.header}
+                      </span>
+                      <span class="text-xs font-bold px-2.5 py-1 rounded-full ${badgeColor}">
+                        Level: ${ex.difficulty}
+                      </span>
+                    </div>
+                    <div class="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 font-medium overflow-x-auto">
+                      ${ex.problem}
+                    </div>
+                    <div class="mt-4">
+                      <button type="button" onclick="toggleExampleSteps('${exKey}')"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-slate-700 transition">
+                        <span>${isOpen ? '🙈 Sembunyikan Langkah Pengerjaan' : '👁️ Tampilkan Langkah Pengerjaan'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  ${isOpen ? `
+                    <div class="p-5 sm:p-6 space-y-4">
+                      <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-xs font-bold">✓</span>
+                        Pembahasan Langkah demi Langkah
+                      </h4>
+                      ${ex.steps.map(st => `
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                          <h5 class="text-sm font-bold text-indigo-700 dark:text-indigo-300 mb-2">${st.title}</h5>
+                          <div class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 overflow-x-auto">
+                            ${st.content}
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+
+            <div class="flex justify-between pt-2">
+              <button onclick="selectTab('summary')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+                ← Kembali ke Materi
+              </button>
+              <button onclick="selectTab('quiz')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm transition">
+                Kerjakan ${mod.quiz.length} Soal Latihan
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'quiz') {
+        const chPct = Math.round((chCorrect / mod.quiz.length) * 100);
+        tabContentHTML = `
+          <div class="space-y-5">
+            ${mod.quiz.map((q, idx) => renderQuizCard(q, idx + 1, mod.quiz.length, 'chapter')).join('')}
+
+            <!-- Chapter Score Summary Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h4 class="text-base font-bold text-slate-900 dark:text-white">Skor Penguasaan ${mod.shortTitle}</h4>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                  Terjawab: <strong>${chChecked}/${mod.quiz.length}</strong> soal • Benar: <strong class="text-emerald-600 dark:text-emerald-400">${chCorrect}/${mod.quiz.length} (${chPct}%)</strong>
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="resetChapterQuiz('${mod.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  Ulangi Kuis Chapter Ini
+                </button>
+                ${parseInt(mod.id) < 7 ? `
+                  <button onclick="nextChapter('${mod.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                    Lanjut Chapter ${parseInt(mod.id) + 1} →
+                  </button>
+                ` : `
+                  <button onclick="selectMode('simulasi')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white transition">
+                    Mulai Ujian Simulasi Gabungan (35 Soal) →
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div>
+          <!-- Chapter Header -->
+          <div class="mb-6">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-300">
+                ${mod.shortTitle} (${mod.subtitle})
+              </span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200/70 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                Skor Kuis: ${chCorrect}/${mod.quiz.length}
+              </span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              ${mod.title}
+            </h2>
+          </div>
+
+          <!-- 3 Navigation Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-6">
+            <button onclick="selectTab('summary')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 ${
+              state.activeTab === 'summary'
+                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }">
+              <span>📘</span>
+              <span class="truncate">Materi Lengkap (${mod.sections.length})</span>
+            </button>
+            <button onclick="selectTab('examples')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 ${
+              state.activeTab === 'examples'
+                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }">
+              <span>🧮</span>
+              <span class="truncate">Contoh Soal (${mod.examples.length})</span>
+            </button>
+            <button onclick="selectTab('quiz')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 ${
+              state.activeTab === 'quiz'
+                ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }">
+              <span>✍️</span>
+              <span class="truncate">Latihan Soal (${chCorrect}/${mod.quiz.length})</span>
+            </button>
+          </div>
+
+          <!-- Active Tab Content -->
+          ${tabContentHTML}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER SINGLE QUIZ CARD
+    // =========================================================================
+    function renderQuizCard(q, number, total, contextType) {
+      const store = contextType === 'chapter' ? state.chapterAnswers : state.simAnswers;
+      const record = store[q.id] || { userAnswer: '', isCorrect: false, checked: false };
+      const inputId = `input-${contextType}-${q.id.replace('.', '-')}`;
+      const hintKey = `${contextType}-${q.id}`;
+      const showHint = !!state.revealedHints[hintKey];
+
+      return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border ${
+          record.checked
+            ? record.isCorrect
+              ? 'border-emerald-300 dark:border-emerald-800'
+              : 'border-rose-300 dark:border-rose-800'
+            : 'border-slate-200 dark:border-slate-800'
+        } shadow-xs transition">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              Pertanyaan ${number} / ${total} • Soal ${q.id}
+            </span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleHint('${hintKey}')"
+                class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 hover:bg-amber-100 transition">
+                ${showHint ? 'Tutup Petunjuk' : '💡 Petunjuk'}
+              </button>
+              ${record.checked ? (
+                record.isCorrect
+                  ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">✓ BENAR</span>`
+                  : `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300">✕ KURANG TEPAT</span>`
+              ) : ''}
+            </div>
+          </div>
+
+          <!-- Question Text with LaTeX -->
+          <div class="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 mb-4 overflow-x-auto">
+            ${q.question}
+          </div>
+
+          <!-- Optional Hint Box -->
+          ${showHint ? `
+            <div class="mb-3.5 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200">
+              <strong>Petunjuk Format:</strong> ${q.hint}
+            </div>
+          ` : ''}
+
+          <!-- Quick-Select Option Chips -->
+          ${q.chips && q.chips.length > 0 ? `
+            <div class="mb-3">
+              <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1.5">Pilihan cepat (atau ketik manual di bawah):</span>
+              <div class="flex flex-wrap gap-2">
+                ${q.chips.map(chip => `
+                  <button type="button" onclick="applyChip('${contextType}', '${q.id}', '${chip}')"
+                    class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold border transition ${
+                      record.userAnswer.toLowerCase() === chip.toLowerCase()
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+                    }">
+                    ${chip}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Answer Input & Submit -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="${inputId}"
+              type="text"
+              value="${escapeHtml(record.userAnswer)}"
+              placeholder="${q.hint}"
+              onkeydown="if(event.key === 'Enter') checkAnswer('${contextType}', '${q.id}')"
+              class="flex-1 px-4 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button type="button" onclick="checkAnswer('${contextType}', '${q.id}')"
+              class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition shrink-0">
+              Periksa Jawaban
+            </button>
+          </div>
+
+          <!-- Instant Feedback & LaTeX Explanation -->
+          ${record.checked ? `
+            <div class="mt-4 p-4 rounded-xl border ${
+              record.isCorrect
+                ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70 text-emerald-950 dark:text-emerald-100'
+                : 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/70 text-rose-950 dark:text-rose-100'
+            }">
+              <div class="font-bold text-sm mb-1">
+                ${record.isCorrect
+                  ? '>> BENAR! Mantap.'
+                  : `>> KURANG TEPAT. Jawaban yang benar: <code class="px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-900/70 font-mono">${q.answers[0]}</code>`}
+              </div>
+              <div class="text-xs sm:text-sm leading-relaxed opacity-95 overflow-x-auto">
+                <strong>Pembahasan:</strong> ${q.explanation}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER UJIAN SIMULASI GABUNGAN VIEW (35 SOAL)
+    // =========================================================================
+    function renderSimulationView() {
+      const totalQ = ALL_QUESTIONS.length;
+      const answeredCount = ALL_QUESTIONS.filter(q => state.simAnswers[q.id]?.checked).length;
+      const correctCount = ALL_QUESTIONS.filter(q => state.simAnswers[q.id]?.isCorrect).length;
+      const overallPct = Math.round((correctCount / totalQ) * 100);
+      const currentQ = ALL_QUESTIONS[state.activeSimIndex];
+
+      return `
+        <div class="space-y-6">
+          <!-- Header Banner -->
+          <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-lg">
+                  Mode Ujian Terpadu
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold mt-2">
+                  Ujian Simulasi Gabungan (Chapter 1 – 7)
+                </h2>
+                <p class="text-xs sm:text-sm text-indigo-100 mt-1">
+                  Uji pemahaman seluruh ${totalQ} soal lintas bab dengan umpan balik dan rincian skor per chapter.
+                </p>
+              </div>
+              <div class="bg-white/15 backdrop-blur-xs rounded-xl px-4 py-3 text-center shrink-0">
+                <div class="text-xs text-indigo-100 font-medium">Skor Simulasi</div>
+                <div class="text-2xl font-extrabold">${correctCount} / ${totalQ}</div>
+                <div class="text-xs font-semibold text-emerald-200">${overallPct}% Benar</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Question Navigator Grid (1 to 35) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Navigasi Soal (${answeredCount}/${totalQ} Terjawab)
+              </span>
+              <button onclick="resetSimQuiz()" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
+                Reset Simulasi
+              </button>
+            </div>
+            <div class="grid grid-cols-7 sm:grid-cols-12 gap-2">
+              ${ALL_QUESTIONS.map((q, idx) => {
+                const rec = state.simAnswers[q.id];
+                const isCurrent = idx === state.activeSimIndex;
+                let btnStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+                if (rec?.checked) {
+                  btnStyle = rec.isCorrect
+                    ? 'bg-emerald-500 text-white border-emerald-600'
+                    : 'bg-rose-500 text-white border-rose-600';
+                }
+                return `
+                  <button onclick="goSimQuestion(${idx})"
+                    title="${q.chapterShort} - Soal ${q.id}"
+                    class="py-2 rounded-xl text-xs font-bold border transition ${btnStyle} ${
+                      isCurrent ? 'ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-slate-900' : ''
+                    }">
+                    ${idx + 1}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Current Active Question -->
+          <div>
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                [${currentQ.chapterTitle}]
+              </span>
+            </div>
+            ${renderQuizCard(currentQ, state.activeSimIndex + 1, totalQ, 'sim')}
+
+            <!-- Prev / Next Question Controls -->
+            <div class="flex items-center justify-between mt-4">
+              <button onclick="goSimQuestion(${Math.max(0, state.activeSimIndex - 1)})"
+                ${state.activeSimIndex === 0 ? 'disabled' : ''}
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                ← Soal Sebelumnya
+              </button>
+              <button onclick="goSimQuestion(${Math.min(totalQ - 1, state.activeSimIndex + 1)})"
+                ${state.activeSimIndex === totalQ - 1 ? 'disabled' : ''}
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white disabled:opacity-40 hover:bg-indigo-500 transition">
+                Soal Berikutnya →
+              </button>
+            </div>
+          </div>
+
+          <!-- Breakdown Skor Per Chapter -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">
+              Rincian Skor Akhir Simulasi per Chapter
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${MODULES.map(mod => {
+                const modCorrect = mod.quiz.filter(q => state.simAnswers[q.id]?.isCorrect).length;
+                const modTotal = mod.quiz.length;
+                const modPct = Math.round((modCorrect / modTotal) * 100);
+                return `
+                  <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                      <span class="text-slate-800 dark:text-slate-200 truncate pr-2">${mod.shortTitle}: ${mod.title.replace(/^Chapter \d+:\s*/, '')}</span>
+                      <span class="shrink-0 ${modPct === 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}">
+                        ${modCorrect}/${modTotal} (${modPct}%)
+                      </span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                      <div class="h-full bg-indigo-600 dark:bg-indigo-400 rounded-full transition-all duration-300" style="width: ${modPct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODAL BANK RUMUS
+    // =========================================================================
+    function openFormulaModal() {
+      const modal = document.getElementById('formula-modal');
+      const body = document.getElementById('formula-modal-body');
+      body.innerHTML = FORMULA_BANK.map(sec => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+          <h4 class="text-sm font-extrabold text-indigo-700 dark:text-indigo-300 mb-2.5">${sec.ch}</h4>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+            ${sec.items.map(it => `
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
+                <div class="min-w-0 flex-1 overflow-x-auto">${it}</div>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderMath(body);
+    }
+
+    function closeFormulaModal() {
+      const modal = document.getElementById('formula-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // QUIZ INTERACTION LOGIC
+    // =========================================================================
+    function applyChip(contextType, qId, chipValue) {
+      const inputId = `input-${contextType}-${qId.replace('.', '-')}`;
+      const inputEl = document.getElementById(inputId);
+      if (inputEl) {
+        inputEl.value = chipValue;
+      }
+      checkAnswer(contextType, qId);
+    }
+
+    function checkAnswer(contextType, qId) {
+      const inputId = `input-${contextType}-${qId.replace('.', '-')}`;
+      const inputEl = document.getElementById(inputId);
+      const rawVal = inputEl ? inputEl.value.trim() : '';
+      const normalized = rawVal.toLowerCase().replace(/\s+/g, ' ');
+
+      const questionObj = ALL_QUESTIONS.find(item => item.id === qId);
+      if (!questionObj) return;
+
+      const isCorrect = questionObj.answers.some(ans => ans.toLowerCase().trim() === normalized);
+
+      const store = contextType === 'chapter' ? state.chapterAnswers : state.simAnswers;
+      store[qId] = {
+        userAnswer: rawVal,
+        isCorrect: isCorrect,
+        checked: true
+      };
+
+      saveProgress();
+      renderApp();
+    }
+
+    function resetChapterQuiz(chapterId) {
+      const mod = MODULES.find(m => m.id === chapterId);
+      if (!mod) return;
+      mod.quiz.forEach(q => {
+        delete state.chapterAnswers[q.id];
+      });
+      saveProgress();
+      renderApp();
+    }
+
+    function resetSimQuiz() {
+      state.simAnswers = {};
+      state.activeSimIndex = 0;
+      saveProgress();
+      renderApp();
+    }
+
+    function nextChapter(currentId) {
+      const nextId = String(parseInt(currentId) + 1);
+      state.activeChapterId = nextId;
+      state.activeTab = 'summary';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function goSimQuestion(index) {
+      state.activeSimIndex = index;
+      renderApp();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // MASTER RENDER & EVENT LISTENERS
+    // =========================================================================
+    function renderApp() {
+      updateSidebarAndProgress();
+      const mainView = document.getElementById('main-view');
+      if (state.mode === 'chapter') {
+        mainView.innerHTML = renderChapterView();
+      } else {
+        mainView.innerHTML = renderSimulationView();
+      }
+      renderMath(mainView);
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('drawer-overlay');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+    function openMobileDrawer() {
+      sidebar.classList.remove('-translate-x-full');
+      overlay.classList.remove('hidden');
+    }
+
+    function closeMobileDrawer() {
+      sidebar.classList.add('-translate-x-full');
+      overlay.classList.add('hidden');
+    }
+
+    mobileMenuBtn.addEventListener('click', openMobileDrawer);
+    overlay.addEventListener('click', closeMobileDrawer);
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+    document.getElementById('theme-toggle-desktop').addEventListener('click', toggleTheme);
+    document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+
+    // Tutup modal jika klik di luar kartu modal
+    document.getElementById('formula-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'formula-modal') closeFormulaModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      renderApp();
+      window.addEventListener('load', () => renderMath(document.body));
+    });
+  </script>
+</body>
+</html>
