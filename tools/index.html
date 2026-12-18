@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asisten Generator Surat Undangan</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Custom Stylesheet (path relatif agar aman di subpath GitHub Pages) -->
+  <link rel="stylesheet" href="./style.css?v=4" />
+
+  <!-- Client-Side Libraries via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.6/dist/pizzip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/docxtemplater@3.47.4/build/docxtemplater.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.5/dist/docx-preview.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+
+  <!-- Main App Script -->
+  <script src="./app.js?v=4" defer></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Asisten Generator Surat Undangan</h1>
+          <p class="text-xs text-slate-500">100% Client-Side • Siap GitHub Pages • Privasi Aman</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Offline di Browser
+        </span>
+        <button id="btnResetAll" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+          Reset Semua
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-6">
+
+    <!-- Step Progress Indicator -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+      <div id="indicator-1" class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-indigo-200 shadow-sm">
+        <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-indigo-700 truncate">Template .docx</p>
+          <p id="status-1" class="text-[11px] text-slate-500 truncate">Belum diunggah</p>
+        </div>
+      </div>
+      <div id="indicator-2" class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200">
+        <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-700 truncate">Atur Variabel</p>
+          <p id="status-2" class="text-[11px] text-slate-500 truncate">Menunggu template</p>
+        </div>
+      </div>
+      <div id="indicator-3" class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200">
+        <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-700 truncate">List Penerima</p>
+          <p id="status-3" class="text-[11px] text-slate-500 truncate">Belum diunggah</p>
+        </div>
+      </div>
+      <div id="indicator-4" class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200">
+        <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">4</span>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-700 truncate">Generate &amp; Unduh</p>
+          <p id="status-4" class="text-[11px] text-slate-500 truncate">Siap proses</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1: Upload Template .docx -->
+    <section class="step-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-100">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Langkah 1</span>
+        <h2 class="text-lg font-bold text-slate-900">Upload Template Surat (.docx)</h2>
+        <p class="text-sm text-slate-500 mt-0.5">
+          Gunakan penanda kurung kurawal ganda seperti
+          <code class="px-1.5 py-0.5 bg-slate-100 rounded text-indigo-700 font-mono text-xs">{{nama}}</code>,
+          <code class="px-1.5 py-0.5 bg-slate-100 rounded text-indigo-700 font-mono text-xs">{{instansi}}</code>, atau
+          <code class="px-1.5 py-0.5 bg-slate-100 rounded text-indigo-700 font-mono text-xs">{{no_surat}}</code> di dalam file Word.
+        </p>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <div id="docxDropzone" class="border-2 border-dashed border-slate-300 rounded-xl p-6 sm:p-8 text-center hover:border-indigo-400 hover:bg-indigo-50/40 transition cursor-pointer">
+          <input id="docxInput" type="file" accept=".docx" class="hidden" />
+          <div class="w-12 h-12 mx-auto rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <path d="M12 18v-6"></path>
+              <path d="m9 15 3-3 3 3"></path>
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-800">Klik untuk pilih file atau seret <span class="text-indigo-600">.docx</span> ke sini</p>
+          <p class="text-xs text-slate-500 mt-1">Kop surat, logo, tabel, font, dan tanda tangan tetap terjaga.</p>
+        </div>
+
+        <div id="docxInfoBox" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </div>
+              <div>
+                <p id="docxFileName" class="text-sm font-semibold text-slate-900">template.docx</p>
+                <p id="docxFileSize" class="text-xs text-slate-500">0 KB</p>
+              </div>
+            </div>
+            <span id="detectedVarCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">0 variabel terdeteksi</span>
+          </div>
+
+          <div>
+            <p class="text-xs font-medium text-slate-500 mb-2">Variabel yang ditemukan di dalam template:</p>
+            <div id="detectedVarBadges" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: Edit & Sesuaikan Variabel -->
+    <section class="step-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-100">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Langkah 2</span>
+        <h2 class="text-lg font-bold text-slate-900">Edit &amp; Sesuaikan Variabel</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Tentukan sumber nilai untuk setiap variabel: teks tetap (statis), kolom Excel (dinamis), atau penomoran surat otomatis.</p>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <div id="variablesEmptyState" class="text-center py-8 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">
+          <p class="text-sm text-slate-500">Unggah template <strong>.docx</strong> pada Langkah 1 terlebih dahulu untuk menampilkan daftar variabel yang bisa disesuaikan.</p>
+        </div>
+
+        <div id="variablesContainer" class="hidden space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- STEP 3: Upload List Penerima (.xlsx / .csv) -->
+    <section class="step-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Langkah 3</span>
+          <h2 class="text-lg font-bold text-slate-900">Upload List Penerima (.xlsx / .csv)</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Unggah daftar tamu/penerima dalam format Excel atau CSV dengan baris pertama sebagai judul kolom.</p>
+        </div>
+        <button id="btnDownloadSampleExcel" type="button" class="inline-flex items-center justify-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" x2="12" y1="15" y2="3"></line>
+          </svg>
+          Download Contoh Excel
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <div id="excelDropzone" class="border-2 border-dashed border-slate-300 rounded-xl p-6 sm:p-8 text-center hover:border-indigo-400 hover:bg-indigo-50/40 transition cursor-pointer">
+          <input id="excelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div class="w-12 h-12 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <path d="M8 13h2"></path>
+              <path d="M8 17h2"></path>
+              <path d="M14 13h2"></path>
+              <path d="M14 17h2"></path>
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-800">Klik untuk pilih file atau seret <span class="text-emerald-600">.xlsx / .csv</span> ke sini</p>
+          <p class="text-xs text-slate-500 mt-1">Kolom akan otomatis dipetakan ke variabel yang namanya mirip.</p>
+        </div>
+
+        <div id="excelPreviewBox" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="excelFileName" class="text-sm font-semibold text-slate-900">penerima.xlsx</span>
+              <span id="excelRowCount" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0 penerima</span>
+              <div class="inline-flex items-center gap-1 ml-1">
+                <button id="btnSelectAllRows" type="button" class="px-2 py-1 text-[11px] font-semibold rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                  Pilih Semua
+                </button>
+                <button id="btnDeselectAllRows" type="button" class="px-2 py-1 text-[11px] font-semibold rounded-md bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                  Kosongkan
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <p id="excelPreviewStatus" class="text-xs text-slate-500">Menampilkan semua baris</p>
+              <select id="excelPreviewLimit" aria-label="Filter tampilan baris" class="px-2 py-1 text-xs rounded-lg border border-slate-300 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all" selected>Semua</option>
+                <option value="selected">Yang dicentang saja</option>
+                <option value="10">10 baris</option>
+                <option value="25">25 baris</option>
+                <option value="50">50 baris</option>
+                <option value="100">100 baris</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto overflow-y-auto max-h-96 rounded-xl border border-slate-200">
+            <table class="min-w-full text-xs text-left divide-y divide-slate-200">
+              <thead id="excelPreviewHead" class="bg-slate-50 text-slate-600 font-semibold sticky top-0 z-10"></thead>
+              <tbody id="excelPreviewBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+
+          <p class="text-[11px] text-slate-500">
+            Klik kotak centang atau baris untuk memilih penerima yang akan digenerate. Nomor urut otomatis (<code class="bg-slate-100 px-1 rounded border border-slate-200">{{index}}</code> &amp; auto-number) tetap mengikuti nomor baris asli di Excel.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: Konfigurasi Nama File & Generate -->
+    <section class="step-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-100">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Langkah 4</span>
+        <h2 class="text-lg font-bold text-slate-900">Konfigurasi Nama File &amp; Generate</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Atur format nama file keluaran, pratinjau surat pertama, lalu unduh semua dalam <strong>.ZIP</strong> atau satu per satu.</p>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5">
+        <!-- Filename Builder -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <label for="filenamePattern" class="block text-xs font-semibold text-slate-700 mb-1.5">Pola Nama File Output (tanpa ekstensi)</label>
+            <input id="filenamePattern" type="text" value="Undangan_{{nama}}" placeholder="Contoh: Undangan_{{nama}}_{{instansi}}" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white" />
+            <p class="text-[11px] text-slate-500 mt-1">Gunakan <code class="bg-white px-1 rounded border">{{nama_kolom}}</code> dari Excel atau <code class="bg-white px-1 rounded border">{{index}}</code> untuk nomor urut.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sisipkan Kolom Cepat</label>
+            <div id="filenameQuickChips" class="flex flex-wrap gap-1.5">
+              <span class="text-xs text-slate-400 italic">Upload Excel dulu untuk melihat tombol kolom.</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">
+              Pratinjau nama file pertama: <strong id="filenamePreview" class="text-indigo-700 font-mono">Undangan_Budi_Santoso.docx</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Output Format & PDF Options -->
+        <fieldset class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <legend class="text-xs font-semibold text-slate-700 px-1">Format file hasil (di dalam ZIP maupun unduhan satu per satu)</legend>
+          <div class="flex flex-wrap gap-4">
+            <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="radio" name="outputFormat" value="docx" checked class="w-4 h-4 accent-indigo-600" />
+              Word (.docx)
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="radio" name="outputFormat" value="pdf" class="w-4 h-4 accent-indigo-600" />
+              PDF
+            </label>
+          </div>
+
+          <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer pt-1 border-t border-slate-200">
+            <input id="stripHighlights" type="checkbox" checked class="w-4 h-4 mt-0.5 accent-indigo-600 rounded" />
+            <span>
+              <strong>Bersihkan stabilo / highlight kuning otomatis</strong> saat render PDF
+              <span class="block text-[11px] text-slate-500">Menghapus penanda <code>&lt;w:highlight&gt;</code> dan shading kuning (seperti <code>#fff176</code>) yang terbawa dari template Word. File asli tidak berubah.</span>
+            </span>
+          </label>
+
+          <p class="text-[11px] text-slate-500">
+            Catatan: PDF dibuat di browser (client-side) dengan memisahkan halaman otomatis sesuai tinggi kertas (A4) agar konten 2+ halaman tidak tertarik jadi 1 halaman. Karena dirender lewat browser, teks di PDF berupa gambar dan tinggi baris bisa sedikit berbeda 1–2 baris dari Microsoft Word.
+          </p>
+        </fieldset>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="btnPreviewFirst" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-sm font-semibold hover:bg-amber-100 active:scale-[0.99] transition shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span id="btnPreviewLabel">Pratinjau #1</span>
+          </button>
+
+          <button id="btnGenerateZip" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white text-sm font-semibold shadow-sm hover:bg-indigo-700 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" x2="12" y1="15" y2="3"></line>
+            </svg>
+            <span id="btnZipLabel">Generate &amp; Download Semua</span> <span id="btnZipFormat" class="font-normal">(.zip)</span>
+          </button>
+
+          <button id="btnGenerateIndividual" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-slate-800 border border-slate-300 text-sm font-semibold hover:bg-slate-50 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" x2="21" y1="6" y2="6"></line>
+              <line x1="8" x2="21" y1="12" y2="12"></line>
+              <line x1="8" x2="21" y1="18" y2="18"></line>
+              <line x1="3" x2="3.01" y1="6" y2="6"></line>
+              <line x1="3" x2="3.01" y1="12" y2="12"></line>
+              <line x1="3" x2="3.01" y1="18" y2="18"></line>
+            </svg>
+            <span id="btnIndividualLabel">Satu per Satu</span> <span id="btnIndividualFormat" class="font-normal text-slate-500">(.docx)</span>
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progressContainer" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-600">
+            <span id="progressLabel">Memproses surat...</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-150" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Individual Results List -->
+        <div id="individualResultsBox" class="hidden space-y-3 pt-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">Daftar Surat Siap Unduh</h3>
+            <span id="individualCount" class="text-xs text-slate-500">0 file</span>
+          </div>
+          <div id="individualList" class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white max-h-96 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Preview Modal -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-slate-900">Pratinjau Hasil Surat #1</h3>
+          <p id="previewSubtitle" class="text-xs text-slate-500 truncate">Menampilkan hasil render PDF sesuai ukuran kertas asli template.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnDownloadPreviewPdf" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+            Download PDF #1
+          </button>
+          <button id="btnClosePreview" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-100 transition">
+            Tutup
+          </button>
+        </div>
+      </div>
+      <div id="previewPagesContainer" class="p-4 sm:p-6 bg-slate-100 overflow-y-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Privacy Notice Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p class="flex items-center gap-1.5 text-center sm:text-left">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <strong>Privasi Terjamin:</strong> Seluruh proses baca template, mapping, dan generate file berjalan 100% di browser Anda (client-side). Tidak ada data yang dikirim ke server.
+      </p>
+      <p class="shrink-0">Static • GitHub Pages Ready</p>
+    </div>
+  </footer>
+
+</body>
+</html>

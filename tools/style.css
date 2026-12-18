@@ -1,0 +1,122 @@
+/* =========================================================================
+   Asisten Generator Surat Undangan - Stylesheet
+   Dipisahkan dari index.html agar mudah dikelola & di-host di GitHub Pages
+   ========================================================================= */
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+.step-card {
+  transition: all 0.25s ease;
+}
+
+.dropzone-active {
+  border-color: #4f46e5 !important;
+  background-color: #eef2ff !important;
+}
+
+/* =========================================================================
+   Panggung Render PDF (Off-screen, tetap terukur oleh browser)
+   - box-sizing: border-box menjaga margin Word tetap di DALAM ukuran A4.
+   - overflow dibiarkan visible saat tahap pengukuran & pemecahan halaman
+     (JS akan mengunci height & overflow: hidden per halaman sesudah split).
+   ========================================================================= */
+.pdf-stage {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  background: #ffffff;
+  pointer-events: none;
+  font-family: 'Times New Roman', Times, serif;
+  line-height: normal;
+  color: #000000;
+  z-index: -1;
+}
+
+.pdf-stage,
+.pdf-stage * {
+  box-sizing: border-box !important;
+}
+
+.pdf-stage .docx-wrapper {
+  background: #ffffff !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+}
+
+.pdf-stage .docx-wrapper > section.docx {
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  background: #ffffff !important;
+  position: relative !important;
+  overflow: visible;
+}
+
+.pdf-stage section.docx p {
+  margin: 0;
+  padding: 0;
+  line-height: inherit;
+}
+
+/* Pertahankan spasi ganda / manual di dokumen Word hasil konversi */
+.pdf-stage section.docx p span {
+  white-space: pre-wrap;
+}
+
+.pdf-stage section.docx table {
+  border-collapse: collapse;
+}
+
+.pdf-stage section.docx img {
+  display: inline;
+  max-width: none !important;
+}
+
+/* Styling pratinjau halaman di dalam modal */
+.preview-page-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.preview-page-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  text-align: center;
+}
+
+#previewPagesContainer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+  border: 1px solid #e2e8f0;
+}
+
+/* Styling baris penerima yang tidak dicentang (checkbox tetap tajam) */
+#excelPreviewBody tr.row-unselected {
+  background-color: #f8fafc;
+}
+
+#excelPreviewBody tr.row-unselected > td:not(.col-check) {
+  opacity: 0.45;
+}
+
+/* Pastikan sudut kiri atas sticky checkbox tetap di atas kolom lain saat scroll */
+#excelPreviewHead th.col-check {
+  z-index: 20;
+}
+
+#excelPreviewBody tr.row-unselected td.col-check {
+  background-color: #f8fafc;
+}
+
+#excelPreviewBody tr:not(.row-unselected):hover td.col-check {
+  background-color: #eef2ff;
+}
