@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surat Permintaan Maaf · Kapsul Waktu</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans, Caveat, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — MUSEUM EDITORIAL KAPSUL WAKTU
+       ========================================================================== */
+    :root {
+      --bg: #F3EFE6;
+      --paper: #FAF6EE;
+      --paper-elevated: #FFFDF8;
+      --paper-fold: #EFE7D8;
+      --text: #231F1D;
+      --text-secondary: #6E6359;
+      --line: rgba(35, 31, 29, 0.13);
+      --line-strong: rgba(35, 31, 29, 0.24);
+      --grid-line: rgba(35, 31, 29, 0.055);
+      --vignette: rgba(35, 31, 29, 0.045);
+
+      /* Aksen Tetap */
+      --wax-red: #7E2622;
+      --wax-red-light: #A23732;
+      --wax-red-dark: #5B1A17;
+      --brass: #B8955A;
+      --brass-soft: rgba(184, 149, 90, 0.16);
+      --brass-tape: rgba(184, 149, 90, 0.34);
+      --sage: #5E8C6F;
+      --sage-hover: #4E7A5E;
+      --rose-blush: #E48E96;
+      --cat-blush: #F2A8B0;
+
+      /* Tipografi */
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-hand: 'Caveat', cursive;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      /* Elevasi & Animasi */
+      --shadow-paper: 0 22px 48px -18px rgba(35, 31, 29, 0.18), 0 4px 12px rgba(35, 31, 29, 0.06);
+      --shadow-polaroid: 0 18px 36px -14px rgba(35, 31, 29, 0.20), 0 3px 10px rgba(35, 31, 29, 0.07);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --transition-theme: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg: #161514;
+      --paper: #211F1D;
+      --paper-elevated: #282522;
+      --paper-fold: #2B2724;
+      --text: #EDE5D8;
+      --text-secondary: #B2A89C;
+      --line: rgba(237, 229, 216, 0.12);
+      --line-strong: rgba(237, 229, 216, 0.24);
+      --grid-line: rgba(237, 229, 216, 0.055);
+      --vignette: rgba(0, 0, 0, 0.35);
+
+      --shadow-paper: 0 26px 56px -16px rgba(0, 0, 0, 0.68), 0 6px 16px rgba(0, 0, 0, 0.36);
+      --shadow-polaroid: 0 22px 42px -14px rgba(0, 0, 0, 0.66), 0 4px 12px rgba(0, 0, 0, 0.34);
+    }
+
+    /* ==========================================================================
+       2. RESET & LATAR WIRE-GRID DINDING GALERI MUSEUM
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition-theme);
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 38px 38px;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 30%, transparent 0%, var(--vignette) 100%);
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    button:focus-visible,
+    label:focus-within {
+      outline: 2px solid var(--brass);
+      outline-offset: 2px;
+    }
+
+    /* Canvas konfeti hati */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* ==========================================================================
+       3. TOP HEADER MINIMALIS (TANPA PEMUTAR LAGU)
+       ========================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px clamp(16px, 4vw, 34px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      transition: var(--transition-theme);
+    }
+
+    .archive-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brass-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brass);
+      box-shadow: 0 0 0 3px var(--brass-soft);
+      flex-shrink: 0;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--text);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s var(--ease-smooth), border-color 0.2s ease, var(--transition-theme);
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+      border-color: var(--brass);
+    }
+
+    .theme-toggle svg {
+      width: 17px;
+      height: 17px;
+      stroke: var(--brass);
+    }
+
+    /* ==========================================================================
+       4. MANAJEMEN TAHAP (3 LAYAR TERPISAH)
+       ========================================================================== */
+    .stage {
+      display: none;
+      width: 100%;
+      flex: 1;
+    }
+
+    .stage.active {
+      display: flex;
+      flex-direction: column;
+      animation: stageFadeIn 0.55s var(--ease-smooth) both;
+    }
+
+    @keyframes stageFadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       5. TAHAP 1 — GERBANG KUCING (WAJIB MAAFIN)
+       ========================================================================== */
+    .stage-gate {
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 6vw, 48px) 18px 56px;
+      text-align: center;
+    }
+
+    .gate-inner {
+      width: min(520px, 100%);
+      margin: 0 auto;
+    }
+
+    .gate-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin-bottom: 10px;
+    }
+
+    .cat-stage-box {
+      width: 186px;
+      height: 172px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .cat-svg {
+      width: 172px;
+      height: 162px;
+      overflow: visible;
+    }
+
+    .cat-float {
+      animation: catFloat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes catFloat {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+
+    .cat-shake {
+      animation: catShake 0.45s ease-in-out;
+    }
+
+    @keyframes catShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-6px) rotate(-3deg); }
+      45% { transform: translateX(6px) rotate(3deg); }
+      70% { transform: translateX(-4px) rotate(-2deg); }
+      85% { transform: translateX(3px) rotate(1.5deg); }
+    }
+
+    .eye-blink {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: eyeBlink 4.2s infinite;
+    }
+
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95%           { transform: scaleY(0.12); }
+    }
+
+    .tear-anim {
+      animation: tearDrop 1.25s ease-in infinite;
+    }
+
+    @keyframes tearDrop {
+      0%   { opacity: 0; transform: translateY(-2px); }
+      25%  { opacity: 1; }
+      100% { opacity: 0; transform: translateY(14px); }
+    }
+
+    .gate-message {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 6vw, 40px);
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 4px 0 8px;
+      color: var(--text);
+    }
+
+    .gate-hint {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0 auto 28px;
+      max-width: 36ch;
+    }
+
+    .gate-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      min-height: 76px;
+    }
+
+    .btn-maafin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--sage);
+      color: #FFFFFF;
+      border: 1.5px solid var(--sage-hover);
+      border-radius: 999px;
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      max-width: 100%;
+      box-shadow: 0 12px 24px -10px rgba(94, 140, 111, 0.72);
+      transition:
+        padding 0.32s var(--ease-spring),
+        font-size 0.32s var(--ease-spring),
+        transform 0.32s var(--ease-spring),
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .btn-maafin:hover {
+      background: var(--sage-hover);
+    }
+
+    .btn-maafin svg {
+      width: 1.05em;
+      height: 1.05em;
+      flex-shrink: 0;
+    }
+
+    .btn-belum {
+      background: var(--wax-red);
+      color: #FAF6EE;
+      border: 1.5px solid var(--wax-red-dark);
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 20px -10px rgba(126, 38, 34, 0.65);
+      transition:
+        transform 0.3s var(--ease-spring),
+        opacity 0.28s ease,
+        background-color 0.2s ease;
+    }
+
+    .btn-belum:hover {
+      background: var(--wax-red-light);
+    }
+
+    .btn-belum.fading {
+      opacity: 0;
+      transform: scale(0.4);
+      pointer-events: none;
+    }
+
+    .btn-belum.gone {
+      display: none;
+    }
+
+    /* ==========================================================================
+       6. TAHAP 2 — SELEBRASI + GALERI 5 POLAROID + TOMBOL "BUKA SURAT"
+       ========================================================================== */
+    .stage-gallery {
+      padding: 24px clamp(16px, 4vw, 32px) 76px;
+    }
+
+    .gallery-container {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* Bagian A: Selebrasi Kucing Peluk Hati */
+    .celebration-header {
+      text-align: center;
+      padding: clamp(16px, 4vw, 32px) 8px clamp(28px, 5vw, 44px);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .hug-cat-box {
+      width: 196px;
+      height: 170px;
+      margin: 0 auto 8px;
+      display: grid;
+      place-items: center;
+    }
+
+    .float-heart {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: floatHeart 3s ease-in-out infinite;
+    }
+    .float-heart.d1 { animation-delay: 0.45s; }
+    .float-heart.d2 { animation-delay: 0.9s; }
+    .float-heart.d3 { animation-delay: 1.4s; }
+
+    @keyframes floatHeart {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-7px) scale(1.08); }
+    }
+
+    .accepted-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--sage) 48%, transparent);
+      background: color-mix(in srgb, var(--sage) 12%, transparent);
+      color: var(--sage);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .celebration-title {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 6.4vw, 48px);
+      font-weight: 600;
+      line-height: 1.12;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .celebration-sub {
+      font-size: clamp(14.5px, 2.8vw, 16px);
+      color: var(--text-secondary);
+      line-height: 1.68;
+      margin: 0 auto;
+      max-width: 54ch;
+    }
+
+    /* Bagian B: Grid 5 Foto Polaroid (TANPA SLIDER) */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    @media (min-width: 720px) {
+      .polaroid-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 36px 32px;
+      }
+
+      .polaroid-card.featured {
+        grid-column: 1 / -1;
+        width: min(390px, 100%);
+      }
+    }
+
+    .polaroid-card {
+      position: relative;
+      width: min(360px, 100%);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 13px 13px 18px;
+      box-shadow: var(--shadow-polaroid);
+      transform: rotate(var(--rotate, 0deg));
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease, var(--transition-theme);
+    }
+
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-4px);
+      z-index: 4;
+      box-shadow: 0 26px 46px -14px rgba(35, 31, 29, 0.25);
+    }
+
+    .polaroid-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 74px;
+      height: 19px;
+      background: var(--brass-tape);
+      border-left: 1px dashed rgba(255, 253, 248, 0.45);
+      border-right: 1px dashed rgba(255, 253, 248, 0.45);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .polaroid-photo-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: var(--aspect, 4 / 5);
+      background: var(--paper-fold);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .polaroid-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: transform 0.45s var(--ease-smooth);
+    }
+
+    .polaroid-card:not(.is-fallback):hover .polaroid-photo-wrap img {
+      transform: scale(1.025);
+    }
+
+    /* Fallback placeholder elegan bila file lokal belum dimuat */
+    .polaroid-fallback {
+      display: none;
+      position: absolute;
+      inset: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 20px;
+      background:
+        repeating-linear-gradient(-45deg, transparent, transparent 10px, var(--grid-line) 10px, var(--grid-line) 11px),
+        var(--paper);
+      color: var(--text-secondary);
+    }
+
+    .polaroid-card.is-fallback .polaroid-photo-wrap img {
+      display: none;
+    }
+
+    .polaroid-card.is-fallback .polaroid-fallback {
+      display: flex;
+    }
+
+    .fallback-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px dashed var(--brass);
+      background: var(--brass-soft);
+      color: var(--brass);
+      display: grid;
+      place-items: center;
+    }
+
+    .fallback-filename {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: var(--paper-fold);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .fallback-upload-link {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--brass);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .fallback-upload-link input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .polaroid-meta {
+      margin-top: 11px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--brass);
+    }
+
+    .polaroid-caption {
+      font-family: var(--font-hand);
+      font-size: 22px;
+      line-height: 1.24;
+      color: var(--text);
+      text-align: center;
+      margin: 10px 0 0;
+    }
+
+    .gallery-closing-line {
+      margin: 42px auto 0;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(20px, 3.8vw, 24px);
+      color: var(--text-secondary);
+    }
+
+    /* Bagian C: Divider + Kartu Ajakan Tombol "Buka Surat" */
+    .open-letter-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 34px auto 30px;
+      max-width: 560px;
+      color: var(--brass);
+    }
+
+    .open-letter-divider::before,
+    .open-letter-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--brass);
+      opacity: 0.45;
+    }
+
+    .diamond-ornament {
+      width: 9px;
+      height: 9px;
+      background: var(--brass);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .open-letter-card {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      padding: clamp(28px, 6vw, 40px) clamp(22px, 5vw, 36px);
+      text-align: center;
+      box-shadow: var(--shadow-paper);
+      position: relative;
+      transition: var(--transition-theme);
+    }
+
+    .mini-envelope-svg {
+      width: 68px;
+      height: 48px;
+      margin: 0 auto 14px;
+      display: block;
+    }
+
+    .open-letter-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin-bottom: 8px;
+    }
+
+    .open-letter-desc {
+      font-family: var(--font-serif);
+      font-size: clamp(21px, 4.2vw, 25px);
+      line-height: 1.35;
+      color: var(--text);
+      margin: 0 0 24px;
+    }
+
+    .btn-open-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 32px;
+      border-radius: 999px;
+      border: 1.5px solid var(--brass);
+      background: var(--wax-red);
+      color: #FAF6EE;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 12px 26px -10px rgba(126, 38, 34, 0.72);
+      transition: transform 0.25s var(--ease-spring), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-open-letter:hover {
+      background: var(--wax-red-light);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px -10px rgba(126, 38, 34, 0.8);
+    }
+
+    .btn-open-letter svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* ==========================================================================
+       7. TAHAP 3 — AMPLOP 3D BERSEGEL LILIN & SURAT BAHASA JAWA
+       ========================================================================== */
+    .stage-letter {
+      padding: 20px clamp(16px, 4vw, 32px) 68px;
+      align-items: center;
+    }
+
+    .letter-stage-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .letter-nav-top {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .btn-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-back-link:hover {
+      border-color: var(--brass);
+      color: var(--text);
+      transform: translateX(-2px);
+    }
+
+    /* Amplop 3D */
+    .envelope-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 0 16px;
+      gap: 18px;
+    }
+
+    .envelope-view.hidden {
+      display: none;
+    }
+
+    .envelope-perspective {
+      perspective: 1100px;
+      width: min(400px, 90vw);
+      height: 256px;
+      position: relative;
+    }
+
+    .envelope-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--paper-fold);
+      border: 1px solid var(--brass);
+      border-radius: 6px;
+      box-shadow: 0 26px 52px -18px rgba(35, 31, 29, 0.34), 0 6px 14px rgba(35, 31, 29, 0.10);
+      transform-style: preserve-3d;
+    }
+
+    .env-sheet-peek {
+      position: absolute;
+      inset: 14px 16px;
+      background: var(--paper-elevated);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.8s var(--ease-smooth) 0.25s;
+    }
+
+    .envelope-3d.is-open .env-sheet-peek {
+      transform: translateY(-92px);
+    }
+
+    .env-sheet-peek span {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 19px;
+      color: var(--text-secondary);
+    }
+
+    .env-left,
+    .env-right,
+    .env-bottom {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      border-radius: 6px;
+    }
+
+    .env-left   { clip-path: polygon(0 0, 50% 52%, 0 100%); background: color-mix(in srgb, var(--paper) 92%, #000 3%); }
+    .env-right  { clip-path: polygon(100% 0, 50% 52%, 100% 100%); background: var(--paper-fold); }
+    .env-bottom {
+      clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+      background: var(--paper);
+      filter: drop-shadow(0 -3px 6px rgba(35, 31, 29, 0.08));
+    }
+
+    .env-flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background: var(--paper-elevated);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.72s var(--ease-smooth);
+      z-index: 5;
+      filter: drop-shadow(0 5px 10px rgba(35, 31, 29, 0.14));
+    }
+
+    .envelope-3d.is-open .env-flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .env-inner-border {
+      position: absolute;
+      inset: 10px;
+      border: 1px dashed color-mix(in srgb, var(--brass) 56%, transparent);
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .env-recipient {
+      position: absolute;
+      bottom: 16px;
+      left: 18px;
+      z-index: 4;
+      pointer-events: none;
+      text-align: left;
+    }
+
+    .env-recipient-label {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.12em;
+      color: var(--brass);
+    }
+
+    .env-recipient-name {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .env-postmark {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      z-index: 4;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.08em;
+      color: var(--wax-red);
+      border: 1px dashed var(--wax-red);
+      padding: 4px 7px;
+      border-radius: 3px;
+      transform: rotate(-4deg);
+      opacity: 0.88;
+    }
+
+    /* Segel Lilin Organik 3D */
+    .wax-seal-btn {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      width: 78px;
+      height: 76px;
+      border-radius: 46% 54% 49% 51% / 53% 47% 53% 47%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: radial-gradient(circle at 32% 28%, var(--wax-red-light) 0%, var(--wax-red) 58%, var(--wax-red-dark) 100%);
+      box-shadow:
+        0 10px 20px rgba(35, 31, 29, 0.36),
+        inset 0 2px 5px rgba(255, 224, 214, 0.34),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.34);
+      display: grid;
+      place-items: center;
+      color: #FAF6EE;
+      animation: sealPulse 2.6s ease-in-out infinite;
+      transition: transform 0.25s var(--ease-spring), opacity 0.3s ease;
+    }
+
+    .wax-seal-btn::before {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 1.4px solid rgba(184, 149, 90, 0.58);
+    }
+
+    .wax-seal-btn:hover {
+      animation: none;
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+
+    .seal-crack-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .wax-seal-btn.breaking {
+      animation: sealCrackFade 0.5s ease forwards;
+      pointer-events: none;
+    }
+
+    .wax-seal-btn.breaking .seal-crack-svg {
+      opacity: 1;
+    }
+
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 10px 20px rgba(35, 31, 29, 0.36), 0 0 0 0 rgba(126, 38, 34, 0.34), inset 0 2px 5px rgba(255, 224, 214, 0.34); }
+      50%      { box-shadow: 0 12px 24px rgba(35, 31, 29, 0.38), 0 0 0 10px rgba(126, 38, 34, 0), inset 0 2px 5px rgba(255, 224, 214, 0.34); }
+    }
+
+    @keyframes sealCrackFade {
+      0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      38%  { transform: translate(-50%, -50%) scale(1.13) rotate(-6deg); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(0.45) rotate(18deg); opacity: 0; }
+    }
+
+    .seal-instruction {
+      font-family: var(--font-hand);
+      font-size: 24px;
+      color: var(--wax-red);
+      margin: 0;
+    }
+
+    [data-theme="dark"] .seal-instruction {
+      color: #D9827C;
+    }
+
+    /* Kartu Surat Editorial Terbuka */
+    .letter-card-view {
+      display: none;
+      width: 100%;
+    }
+
+    .letter-card-view.visible {
+      display: block;
+      animation: stageFadeIn 0.65s var(--ease-smooth) both;
+    }
+
+    .letter-paper {
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: var(--shadow-paper);
+      transition: var(--transition-theme);
+    }
+
+    .letter-double-frame {
+      border: 1px solid color-mix(in srgb, var(--brass) 58%, transparent);
+      border-radius: 8px;
+      padding: clamp(26px, 6vw, 48px) clamp(20px, 5vw, 44px);
+    }
+
+    .letter-header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--brass);
+      padding-bottom: 12px;
+      border-bottom: 1px solid color-mix(in srgb, var(--brass) 40%, transparent);
+      margin-bottom: 24px;
+    }
+
+    .letter-kicker {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(19px, 3.6vw, 22px);
+      color: var(--text-secondary);
+      margin: 0 0 18px;
+    }
+
+    .letter-body-main {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 5vw, 35px);
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--text);
+      margin: 0 0 26px;
+    }
+
+    .letter-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--brass);
+      opacity: 0.4;
+      margin: 22px 0;
+    }
+
+    .letter-closing-note {
+      font-size: clamp(14.5px, 2.8vw, 15.5px);
+      color: var(--text-secondary);
+      line-height: 1.72;
+      margin: 0 0 22px;
+    }
+
+    .letter-signature {
+      font-family: var(--font-hand);
+      font-size: clamp(26px, 4.8vw, 32px);
+      font-weight: 600;
+      color: var(--wax-red);
+      margin: 0;
+    }
+
+    [data-theme="dark"] .letter-signature {
+      color: #D9827C;
+    }
+
+    .letter-bottom-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .btn-outline-action {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-outline-action:hover {
+      border-color: var(--brass);
+      color: var(--text);
+    }
+
+    .footer-restart {
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .link-restart {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      opacity: 0.8;
+      padding: 6px 10px;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .link-restart:hover {
+      color: var(--brass);
+      opacity: 1;
+    }
+
+    @media (max-width: 420px) {
+      .archive-label { font-size: 9.5px; letter-spacing: 0.09em; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas konfeti hati saat tombol Maafin ditekan -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Header Minimalis (Tanpa pemutar lagu) -->
+  <header class="top-header">
+    <div class="archive-label">
+      <span class="brass-dot" aria-hidden="true"></span>
+      <span id="archiveCodeText">ARSIP KW-01 • PERMOHONAN MAAF</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ganti tema terang atau gelap">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="5"></circle>
+        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ========================================================================
+       TAHAP 1 — GERBANG KUCING (WAJIB MAAFIN)
+       ======================================================================== -->
+  <main class="stage stage-gate active" id="stageGate" aria-label="Tahap 1: Gerbang memaafkan">
+    <div class="gate-inner">
+      <div class="gate-eyebrow" id="gateEyebrow">UNTUK NDORO AYU KANJENG RATU</div>
+
+      <div class="cat-stage-box" aria-hidden="true">
+        <svg class="cat-svg cat-float" id="gateCatSvg" viewBox="0 0 180 165" fill="none" stroke="#231F1D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <g id="gateCatSprite"></g>
+        </svg>
+      </div>
+
+      <h1 class="gate-message" id="gateMessage"></h1>
+      <p class="gate-hint" id="gateHint"></p>
+
+      <div class="gate-actions">
+        <button type="button" class="btn-maafin" id="btnMaafin">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21s-6.8-4.35-9.2-8.2C.9 9.7 2.5 5.8 6.2 5.2c2.1-.35 4 .65 5.8 2.5 1.8-1.85 3.7-2.85 5.8-2.5 3.7.6 5.3 4.5 3.4 7.6C18.8 16.65 12 21 12 21z"></path>
+          </svg>
+          <span>Maafin</span>
+        </button>
+        <button type="button" class="btn-belum" id="btnBelum">Belum</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       TAHAP 2 — SELEBRASI + GALERI 5 POLAROID + TOMBOL "BUKA SURAT"
+       ======================================================================== -->
+  <section class="stage stage-gallery" id="stageGallery" aria-label="Tahap 2: Galeri foto">
+    <div class="gallery-container">
+      <!-- Bagian A: Header Selebrasi Kucing Peluk Hati -->
+      <div class="celebration-header">
+        <div class="hug-cat-box" aria-hidden="true">
+          <svg viewBox="0 0 200 175" width="190" height="166" fill="none" stroke="#231F1D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path class="float-heart" d="M34 44 C34 38, 42 37, 43 43 C44 37, 52 38, 52 44 C52 51, 43 56, 43 56 C43 56, 34 51, 34 44 Z" fill="#E48E96" stroke="#231F1D" stroke-width="1.7"></path>
+            <path class="float-heart d1" d="M148 34 C148 29, 155 28, 156 33 C157 28, 164 29, 164 34 C164 40, 156 45, 156 45 C156 45, 148 40, 148 34 Z" fill="#7E2622" stroke="#231F1D" stroke-width="1.6"></path>
+            <path class="float-heart d2" d="M22 90 C22 86, 27 85, 28 89 C29 85, 34 86, 34 90 C34 95, 28 99, 28 99 C28 99, 22 95, 22 90 Z" fill="#F2A8B0" stroke="#231F1D" stroke-width="1.5"></path>
+            <path class="float-heart d3" d="M164 86 C164 82, 169 81, 170 85 C171 81, 176 82, 176 86 C176 91, 170 95, 170 95 C170 95, 164 91, 164 86 Z" fill="#E48E96" stroke="#231F1D" stroke-width="1.5"></path>
+
+            <path d="M58 60 L50 28 L82 47" fill="#FFFCF7"></path>
+            <path d="M142 60 L150 28 L118 47" fill="#FFFCF7"></path>
+            <path d="M52 72 C44 108, 52 152, 100 152 C148 152, 156 108, 148 72 C142 49, 124 42, 100 42 C76 42, 58 49, 52 72 Z" fill="#FFFCF7"></path>
+
+            <ellipse cx="68" cy="96" rx="10" ry="6" fill="#F2A8B0" stroke="none" opacity="0.9"></ellipse>
+            <ellipse cx="132" cy="96" rx="10" ry="6" fill="#F2A8B0" stroke="none" opacity="0.9"></ellipse>
+
+            <path d="M71 84 Q78 75 85 84"></path>
+            <path d="M115 84 Q122 75 129 84"></path>
+            <path d="M91 93 Q95.5 98 100 94 Q104.5 98 109 93"></path>
+
+            <path d="M100 148 C100 148, 66 127, 66 108 C66 96, 78 92, 87 99 C93 104, 100 112, 100 112 C100 112, 107 104, 113 99 C122 92, 134 96, 134 108 C134 127, 100 148, 100 148 Z" fill="#E48E96" stroke="#231F1D" stroke-width="2.8"></path>
+            <path d="M77 107 C77 103, 81 101, 84 102" stroke="#FFFCF7" stroke-width="2.4" opacity="0.75"></path>
+
+            <path d="M58 114 C64 110, 76 113, 80 122 C82 128, 76 135, 68 133 C60 131, 55 123, 58 114 Z" fill="#FFFCF7"></path>
+            <path d="M142 114 C136 110, 124 113, 120 122 C118 128, 124 135, 132 133 C140 131, 145 123, 142 114 Z" fill="#FFFCF7"></path>
+          </svg>
+        </div>
+
+        <div class="accepted-badge" id="galleryBadge">MAAF DITERIMA</div>
+        <h2 class="celebration-title" id="galleryTitle"></h2>
+        <p class="celebration-sub" id="gallerySubtitle"></p>
+      </div>
+
+      <!-- Bagian B: Grid 5 Foto Polaroid Dijabarkan Langsung (TANPA Slider) -->
+      <div class="polaroid-grid" id="polaroidGrid"></div>
+
+      <p class="gallery-closing-line" id="galleryClosing"></p>
+
+      <!-- Bagian C: Divider + Tombol "Buka Surat" -->
+      <div class="open-letter-divider" aria-hidden="true">
+        <span class="diamond-ornament"></span>
+      </div>
+
+      <div class="open-letter-card">
+        <svg class="mini-envelope-svg" viewBox="0 0 68 48" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="64" height="44" rx="4" fill="#FAF6EE" stroke="#B8955A" stroke-width="1.6"></rect>
+          <path d="M3 4 L34 27 L65 4" stroke="#B8955A" stroke-width="1.5" stroke-linejoin="round"></path>
+          <circle cx="34" cy="27" r="7.5" fill="#7E2622" stroke="#B8955A" stroke-width="1.2"></circle>
+          <path d="M34 30.2 C34 30.2 30.6 28.2 30.6 26.2 C30.6 25 31.6 24.4 32.5 24.8 C33.1 25.1 34 25.9 34 25.9 C34 25.9 34.9 25.1 35.5 24.8 C36.4 24.4 37.4 25 37.4 26.2 C37.4 28.2 34 30.2 34 30.2 Z" fill="#FAF6EE"></path>
+        </svg>
+
+        <div class="open-letter-label" id="openLetterLabel"></div>
+        <p class="open-letter-desc" id="openLetterDesc"></p>
+
+        <button type="button" class="btn-open-letter" id="btnOpenLetter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span id="openLetterBtnText">Buka Surat</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       TAHAP 3 — AMPLOP 3D BERSEGEL LILIN & SURAT BAHASA JAWA
+       ======================================================================== -->
+  <section class="stage stage-letter" id="stageLetter" aria-label="Tahap 3: Amplop dan surat permintaan maaf">
+    <div class="letter-stage-wrap">
+      <div class="letter-nav-top">
+        <button type="button" class="btn-back-link" id="btnBackToGalleryTop">← Kembali ke Galeri Foto</button>
+      </div>
+
+      <!-- Amplop 3D -->
+      <div class="envelope-view" id="envelopeView">
+        <div class="envelope-perspective">
+          <div class="envelope-3d" id="envelope3d">
+            <div class="env-sheet-peek">
+              <span id="envPeekText">Untuk Ndoro Ayu Kanjeng Ratu…</span>
+            </div>
+            <div class="env-left"></div>
+            <div class="env-right"></div>
+            <div class="env-bottom"></div>
+            <div class="env-inner-border"></div>
+
+            <div class="env-recipient">
+              <div class="env-recipient-label">KEPADA</div>
+              <div class="env-recipient-name" id="envRecipientName">Ndoro Ayu Kanjeng Ratu</div>
+            </div>
+            <div class="env-postmark">KW-01</div>
+
+            <div class="env-flap-top"></div>
+
+            <button type="button" class="wax-seal-btn" id="waxSealBtn" aria-label="Ketuk segel lilin untuk membuka surat">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#FAF6EE" aria-hidden="true">
+                <path d="M12 20.5s-6.5-4.1-8.8-7.8C1.5 9.8 3 6.2 6.5 5.6c2-.3 3.8.6 5.5 2.4 1.7-1.8 3.5-2.7 5.5-2.4 3.5.6 5 4.2 3.3 7.1-2.3 3.7-8.8 7.8-8.8 7.8z"></path>
+              </svg>
+              <svg class="seal-crack-svg" viewBox="0 0 78 76" fill="none" stroke="#FAF6EE" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M39 5 L32 25 L45 38 L31 54 L41 71"></path>
+                <path d="M32 25 L16 31 M45 38 L61 34" opacity="0.7"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p class="seal-instruction">Ketuk segel lilin untuk membuka surat</p>
+      </div>
+
+      <!-- Kartu Surat Terbuka -->
+      <div class="letter-card-view" id="letterCardView">
+        <article class="letter-paper">
+          <div class="letter-double-frame">
+            <div class="letter-header-meta">
+              <span id="letterArchiveCode">ARSIP KW-01</span>
+              <span id="letterDateLabel"></span>
+            </div>
+
+            <p class="letter-kicker" id="letterKicker"></p>
+            <p class="letter-body-main" id="letterBodyMain"></p>
+
+            <div class="letter-divider" aria-hidden="true"></div>
+
+            <p class="letter-closing-note" id="letterClosingNote"></p>
+            <p class="letter-signature" id="letterSignature"></p>
+          </div>
+        </article>
+
+        <div class="letter-bottom-actions">
+          <button type="button" class="btn-outline-action" id="btnCloseEnvelope">Tutup Amplop Kembali</button>
+          <button type="button" class="btn-back-link" id="btnBackToGalleryBottom">← Kembali ke Galeri Foto</button>
+        </div>
+      </div>
+
+      <div class="footer-restart">
+        <button type="button" class="link-restart" id="btnRestart">↻ Ulangi dari awal</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ==========================================================================
+       CONFIG — Ubah teks, tanggal, caption, atau posisi crop foto di sini
+       ========================================================================== */
+    const CONFIG = {
+      archiveCode: "ARSIP KW-01 • PERMOHONAN MAAF",
+      shortArchiveCode: "KW-01",
+      dateLabel: "1 Januari 2027",
+      recipientTitle: "Ndoro Ayu Kanjeng Ratu",
+      senderSign: "— Dari yang selalu kangen senyummu",
+
+      // 5 tahap gerbang kucing (harus memaafkan, tidak ada opsi menunda)
+      catStages: [
+        {
+          message: "Masih ngambek ya sama aku?",
+          hint: "Jawab jujur dulu sebelum buka arsipnya yaa.",
+          noLabel: "Belum"
+        },
+        {
+          message: "Ayolah... aku beneran minta maaf yaa.",
+          hint: "Jangan cemberut lama-lama, nanti aku sedih.",
+          noLabel: "Masih dikit"
+        },
+        {
+          message: "Jangan lama-lama ngambeknya, nanti aku ikut sedih.",
+          hint: "Lihat tuh tombol hijaunya makin gede kan?",
+          noLabel: "Yakin?"
+        },
+        {
+          message: "Masa iya belum mau maafin juga...?",
+          hint: "Dikit lagi tombol merahnya ilang loh.",
+          noLabel: "Masa sih?"
+        },
+        {
+          message: "Oke deh, pilihannya tinggal satu sekarang.",
+          hint: "Yuk baikan yaa, aku kangen senyummu.",
+          noLabel: ""
+        }
+      ],
+
+      // Header halaman selebrasi & galeri
+      galleryHeader: {
+        badge: "MAAF DITERIMA",
+        title: "Tuh kan, akhirnya luluh juga...",
+        subtitle: "Udah yaa jangan marah lagi — sebelum baca suratnya, liat dulu nih koleksi foto yang selalu bikin aku senyum sendiri.",
+        closingLine: "Nah, udah liat kan betapa lucunya kalau nggak marah?"
+      },
+
+      // Daftar tepat 5 foto asli (dijabarkan langsung, TANPA slider)
+      photos: [
+        {
+          src: "1001261383.jpg",
+          tag: "ARSIP 01",
+          caption: "Pakai rol rambut aja tetep lucu, apalagi kalau lagi senyum tipis gini.",
+          objectPosition: "50% 24%",
+          rotate: "-1.5deg",
+          aspect: "4 / 5",
+          featured: false
+        },
+        {
+          src: "1001261368.jpg",
+          tag: "ARSIP 02",
+          caption: "Nih liat senyum manisnya — masa iya mau dilanjutin cemberutnya?",
+          objectPosition: "50% 26%",
+          rotate: "1.3deg",
+          aspect: "4 / 5",
+          featured: false
+        },
+        {
+          src: "1001261102.jpg",
+          tag: "ARSIP 03",
+          caption: "Udah yaa jangan marah lagi, pose gini juga gemes banget.",
+          objectPosition: "50% 22%",
+          rotate: "-1.1deg",
+          aspect: "4 / 5",
+          featured: false
+        },
+        {
+          src: "1001255536.jpg",
+          tag: "ARSIP 04",
+          caption: "Foto random di jalan aja lucunya nggak pernah absen.",
+          objectPosition: "50% 24%",
+          rotate: "1.5deg",
+          aspect: "4 / 5",
+          featured: false
+        },
+        {
+          src: "1001252000.jpg",
+          tag: "ARSIP 05 • FAVORIT",
+          caption: "Kompak banget kan pas video call? Yuk balik ketawa lagi bareng.",
+          objectPosition: "50% 80%",
+          rotate: "0deg",
+          aspect: "9 / 14",
+          featured: true
+        }
+      ],
+
+      // Bagian tombol "Buka Surat" setelah semua foto
+      openLetterSection: {
+        label: "TAHAP TERAKHIR",
+        desc: "Ada satu surat kecil yang menunggu di balik segel ini.",
+        buttonText: "Buka Surat"
+      },
+
+      // Isi surat resmi (teks Bahasa Jawa dipertahankan persis)
+      letter: {
+        kicker: "Surat Permohonan Maaf",
+        javanese: "Ndoro Ayu Kanjeng Ratu, kawula nyuwun pangapunten. Kawula badhe mbenakaken kalepatan kawula. Mugi kersa paring pangapunten. Nuwun sewu.",
+        closingNote: "Sekali lagi, maaf yaa kalau kemarin bikin kamu kesel. Yuk mulai hari ini balik senyum dan ketawa bareng lagi."
+      }
+    };
+
+    /* ==========================================================================
+       UTILITAS & INISIALISASI DOM
+       ========================================================================== */
+    const $ = (id) => document.getElementById(id);
+    const THEME_KEY = "kw_maaf_theme";
+
+    let catStep = 0;
+    const localPhotoOverrides = {};
+
+    // Terapkan teks dari CONFIG
+    $("archiveCodeText").textContent = CONFIG.archiveCode;
+    $("gateEyebrow").textContent = `UNTUK ${CONFIG.recipientTitle.toUpperCase()}`;
+    $("galleryBadge").textContent = CONFIG.galleryHeader.badge;
+    $("galleryTitle").textContent = CONFIG.galleryHeader.title;
+    $("gallerySubtitle").textContent = CONFIG.galleryHeader.subtitle;
+    $("galleryClosing").textContent = CONFIG.galleryHeader.closingLine;
+    $("openLetterLabel").textContent = CONFIG.openLetterSection.label;
+    $("openLetterDesc").textContent = CONFIG.openLetterSection.desc;
+    $("openLetterBtnText").textContent = CONFIG.openLetterSection.buttonText;
+    $("envPeekText").textContent = `Untuk ${CONFIG.recipientTitle}…`;
+    $("envRecipientName").textContent = CONFIG.recipientTitle;
+    $("letterArchiveCode").textContent = `ARSIP ${CONFIG.shortArchiveCode}`;
+    $("letterDateLabel").textContent = CONFIG.dateLabel;
+    $("letterKicker").textContent = CONFIG.letter.kicker;
+    $("letterBodyMain").textContent = CONFIG.letter.javanese;
+    $("letterClosingNote").textContent = CONFIG.letter.closingNote;
+    $("letterSignature").textContent = CONFIG.senderSign;
+
+    /* ==========================================================================
+       TEMA TERANG / GELAP (localStorage)
+       ========================================================================== */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+      $("themeIcon").innerHTML = theme === "dark"
+        ? `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`
+        : `<circle cx="12" cy="12" r="5"></circle>
+           <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>`;
+    }
+
+    let initialTheme = "light";
+    try { initialTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (_) {}
+    applyTheme(initialTheme);
+
+    $("themeToggle").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    /* ==========================================================================
+       NAVIGASI ANTAR TAHAP
+       ========================================================================== */
+    function showStage(stageId) {
+      ["stageGate", "stageGallery", "stageLetter"].forEach((id) => {
+        $(id).classList.toggle("active", id === stageId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ==========================================================================
+       KONFETI HATI RINGAN (<canvas>)
+       ========================================================================== */
+    const confettiCanvas = $("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiRaf = null;
+
+    function resizeCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawHeart(ctx, x, y, size, color, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, size * 0.35);
+      ctx.bezierCurveTo(-size, -size * 0.4, -size * 0.9, -size * 1.1, 0, -size * 0.45);
+      ctx.bezierCurveTo(size * 0.9, -size * 1.1, size, -size * 0.4, 0, size * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function launchConfetti(originX, originY, durationMs = 2400) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const colors = ["#7E2622", "#B8955A", "#E48E96", "#5E8C6F"];
+      const startTime = performance.now();
+
+      for (let i = 0; i < 42; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+        const speed = 3.5 + Math.random() * 6.5;
+        confettiParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          g: 0.14 + Math.random() * 0.08,
+          size: 7 + Math.random() * 8,
+          rot: (Math.random() - 0.5) * 0.8,
+          vrot: (Math.random() - 0.5) * 0.09,
+          color: colors[i % colors.length],
+          born: startTime,
+          life: durationMs * (0.7 + Math.random() * 0.35)
+        });
+      }
+
+      if (!confettiRaf) {
+        const tick = (now) => {
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          confettiParticles = confettiParticles.filter((p) => {
+            const age = now - p.born;
+            if (age >= p.life) return false;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.g;
+            p.rot += p.vrot;
+            const alpha = 1 - Math.pow(age / p.life, 1.8);
+            drawHeart(cCtx, p.x, p.y, p.size, p.color, p.rot, alpha);
+            return true;
+          });
+          if (confettiParticles.length > 0) {
+            confettiRaf = requestAnimationFrame(tick);
+          } else {
+            confettiRaf = null;
+          }
+        };
+        confettiRaf = requestAnimationFrame(tick);
+      }
+    }
+
+    /* ==========================================================================
+       TAHAP 1 — 5 EKSPRESI SVG KUCING CHIBI DOODLE
+       ========================================================================== */
+    const gateCatSvg = $("gateCatSvg");
+    const gateCatSprite = $("gateCatSprite");
+    const gateMessage = $("gateMessage");
+    const gateHint = $("gateHint");
+    const btnMaafin = $("btnMaafin");
+    const btnBelum = $("btnBelum");
+
+    function renderCatSprite(step) {
+      if (step === 0) {
+        // Duduk manis bermata bulat berbinar + kilauan kecil
+        gateCatSprite.innerHTML = `
+          <path d="M52 56 L44 26 L75 44" fill="#FFFCF7"></path>
+          <path d="M128 56 L136 26 L105 44" fill="#FFFCF7"></path>
+          <path d="M46 68 C38 100, 44 138, 90 138 C136 138, 142 100, 134 68 C128 46, 112 38, 90 38 C68 38, 52 46, 46 68 Z" fill="#FFFCF7"></path>
+          <path d="M32 42 L35 35 L38 42 L45 45 L38 48 L35 55 L32 48 L25 45 Z" fill="#B8955A" stroke="none"></path>
+          <ellipse cx="62" cy="92" rx="9" ry="5.5" fill="#F2A8B0" stroke="none"></ellipse>
+          <ellipse cx="118" cy="92" rx="9" ry="5.5" fill="#F2A8B0" stroke="none"></ellipse>
+          <path d="M34 86 L46 88 M34 96 L46 94 M146 86 L134 88 M146 96 L134 94" stroke-width="2"></path>
+          <g class="eye-blink">
+            <circle cx="71" cy="79" r="7.5" fill="#231F1D" stroke="none"></circle>
+            <circle cx="68.5" cy="76.5" r="2.6" fill="#FFFFFF" stroke="none"></circle>
+            <circle cx="109" cy="79" r="7.5" fill="#231F1D" stroke="none"></circle>
+            <circle cx="106.5" cy="76.5" r="2.6" fill="#FFFFFF" stroke="none"></circle>
+          </g>
+          <path d="M81 91 Q85.5 96 90 92 Q94.5 96 99 91"></path>
+          <path d="M62 131 Q70 124 78 131" fill="#FFFCF7"></path>
+          <path d="M102 131 Q110 124 118 131" fill="#FFFCF7"></path>
+        `;
+      } else if (step === 1) {
+        // Sedikit cemberut memelas, mata berkaca-kaca, alis sedih
+        gateCatSprite.innerHTML = `
+          <path d="M51 58 L42 30 L74 46" fill="#FFFCF7"></path>
+          <path d="M129 58 L138 30 L106 46" fill="#FFFCF7"></path>
+          <path d="M46 70 C38 102, 44 138, 90 138 C136 138, 142 102, 134 70 C128 48, 112 40, 90 40 C68 40, 52 48, 46 70 Z" fill="#FFFCF7"></path>
+          <path d="M60 66 L73 61 M120 66 L107 61" stroke-width="2.4"></path>
+          <ellipse cx="61" cy="94" rx="9" ry="5.5" fill="#F2A8B0" stroke="none"></ellipse>
+          <ellipse cx="119" cy="94" rx="9" ry="5.5" fill="#F2A8B0" stroke="none"></ellipse>
+          <path d="M34 88 L46 90 M34 98 L46 96 M146 88 L134 90 M146 98 L134 96" stroke-width="2"></path>
+          <circle cx="71" cy="80" r="8" fill="#231F1D" stroke="none"></circle>
+          <circle cx="68.5" cy="77" r="3" fill="#FFFFFF" stroke="none"></circle>
+          <circle cx="73.5" cy="83.5" r="1.5" fill="#A6D4F2" stroke="none"></circle>
+          <circle cx="109" cy="80" r="8" fill="#231F1D" stroke="none"></circle>
+          <circle cx="106.5" cy="77" r="3" fill="#FFFFFF" stroke="none"></circle>
+          <circle cx="111.5" cy="83.5" r="1.5" fill="#A6D4F2" stroke="none"></circle>
+          <path d="M84 96 Q90 91 96 96"></path>
+        `;
+      } else if (step === 2) {
+        // Telinga turun, keringat dingin menetes, mata besar berkilau memohon
+        gateCatSprite.innerHTML = `
+          <path d="M47 64 L31 44 L69 48" fill="#FFFCF7"></path>
+          <path d="M133 64 L149 44 L111 48" fill="#FFFCF7"></path>
+          <path d="M46 72 C38 104, 44 138, 90 138 C136 138, 142 104, 134 72 C128 50, 112 42, 90 42 C68 42, 52 50, 46 72 Z" fill="#FFFCF7"></path>
+          <path d="M134 48 C134 48, 129 56, 129 60 A5 5 0 0 0 139 60 C139 56, 134 48, 134 48 Z" fill="#8CC4E8" stroke="#231F1D" stroke-width="1.8"></path>
+          <ellipse cx="60" cy="95" rx="9.5" ry="5.5" fill="#F2A8B0" stroke="none"></ellipse>
+          <ellipse cx="120" cy="95" rx="9.5" ry="5.5" fill="#F2A8B0" stroke="none"></ellipse>
+          <circle cx="70" cy="80" r="9.2" fill="#231F1D" stroke="none"></circle>
+          <circle cx="67" cy="76.5" r="3.4" fill="#FFFFFF" stroke="none"></circle>
+          <circle cx="73" cy="84" r="1.5" fill="#FFFFFF" stroke="none"></circle>
+          <circle cx="110" cy="80" r="9.2" fill="#231F1D" stroke="none"></circle>
+          <circle cx="107" cy="76.5" r="3.4" fill="#FFFFFF" stroke="none"></circle>
+          <circle cx="113" cy="84" r="1.5" fill="#FFFFFF" stroke="none"></circle>
+          <path d="M84 97 Q90 92 96 97"></path>
+        `;
+      } else if (step === 3) {
+        // Menangis lucu air mata mengalir sambil tangan kecil merapat memohon
+        gateCatSprite.innerHTML = `
+          <path d="M47 65 L32 42 L69 48" fill="#FFFCF7"></path>
+          <path d="M133 65 L148 42 L111 48" fill="#FFFCF7"></path>
+          <path d="M46 72 C38 104, 44 138, 90 138 C136 138, 142 104, 134 72 C128 50, 112 42, 90 42 C68 42, 52 50, 46 72 Z" fill="#FFFCF7"></path>
+          <ellipse cx="60" cy="96" rx="9.5" ry="5.5" fill="#F2A8B0" stroke="none"></ellipse>
+          <ellipse cx="120" cy="96" rx="9.5" ry="5.5" fill="#F2A8B0" stroke="none"></ellipse>
+          <path d="M63 79 Q71 73 79 79 M101 79 Q109 73 117 79" stroke-width="3"></path>
+          <path class="tear-anim" d="M66 84 C66 84, 61 93, 61 97 A5 5 0 0 0 71 97 Z" fill="#7AB8E0" stroke="#231F1D" stroke-width="1.6"></path>
+          <path class="tear-anim" style="animation-delay:0.45s" d="M114 84 C114 84, 109 93, 109 97 A5 5 0 0 0 119 97 Z" fill="#7AB8E0" stroke="#231F1D" stroke-width="1.6"></path>
+          <path d="M84 99 C84 93, 96 93, 96 99" fill="#E48E96"></path>
+          <path d="M72 118 C76 108, 86 110, 88 121 C88 128, 76 128, 72 118 Z" fill="#FFFCF7"></path>
+          <path d="M108 118 C104 108, 94 110, 92 121 C92 128, 104 128, 108 118 Z" fill="#FFFCF7"></path>
+        `;
+      } else {
+        // Memegang hati kecil sambil gemetar lucu dengan pipi merah
+        gateCatSprite.innerHTML = `
+          <path d="M51 58 L43 28 L75 45" fill="#FFFCF7"></path>
+          <path d="M129 58 L137 28 L105 45" fill="#FFFCF7"></path>
+          <path d="M46 69 C38 102, 44 138, 90 138 C136 138, 142 102, 134 69 C128 47, 112 39, 90 39 C68 39, 52 47, 46 69 Z" fill="#FFFCF7"></path>
+          <path d="M26 68 L33 70 M24 82 L32 82 M154 68 L147 70 M156 82 L148 82" stroke-width="2" opacity="0.55"></path>
+          <ellipse cx="61" cy="94" rx="10.5" ry="6" fill="#E48E96" stroke="none"></ellipse>
+          <ellipse cx="119" cy="94" rx="10.5" ry="6" fill="#E48E96" stroke="none"></ellipse>
+          <circle cx="71" cy="79" r="7.5" fill="#231F1D" stroke="none"></circle>
+          <circle cx="68.5" cy="76.5" r="2.6" fill="#FFFFFF" stroke="none"></circle>
+          <circle cx="109" cy="79" r="7.5" fill="#231F1D" stroke="none"></circle>
+          <circle cx="106.5" cy="76.5" r="2.6" fill="#FFFFFF" stroke="none"></circle>
+          <path d="M82 92 Q86 96 90 93 Q94 96 98 92"></path>
+          <path d="M90 133 C90 133, 69 121, 69 109 C69 102, 76 100, 82 104 C86 107, 90 112, 90 112 C90 112, 94 107, 98 104 C104 100, 111 102, 111 109 C111 121, 90 133, 90 133 Z" fill="#E48E96" stroke="#231F1D" stroke-width="2.5"></path>
+        `;
+      }
+    }
+
+    function applyCatStage(step) {
+      catStep = step;
+      const stage = CONFIG.catStages[step];
+      renderCatSprite(step);
+      gateMessage.textContent = stage.message;
+      gateHint.textContent = stage.hint;
+
+      // Besarkan tombol Maafin secara proporsional tanpa overflow layar HP
+      const padY = 13 + step * 3;
+      const padX = 28 + step * 8;
+      const fSize = 15 + step * 1.4;
+      btnMaafin.style.padding = `${padY}px ${padX}px`;
+      btnMaafin.style.fontSize = `${fSize}px`;
+
+      if (step >= CONFIG.catStages.length - 1) {
+        btnBelum.classList.add("fading");
+        setTimeout(() => btnBelum.classList.add("gone"), 280);
+      } else {
+        btnBelum.classList.remove("fading", "gone");
+        btnBelum.textContent = stage.noLabel;
+        btnBelum.style.transform = `scale(${Math.max(0.68, 1 - step * 0.1)})`;
+      }
+    }
+
+    function shakeCat() {
+      gateCatSvg.classList.remove("cat-float", "cat-shake");
+      void gateCatSvg.offsetWidth;
+      gateCatSvg.classList.add("cat-shake");
+      setTimeout(() => {
+        gateCatSvg.classList.remove("cat-shake");
+        gateCatSvg.classList.add("cat-float");
+      }, 460);
+    }
+
+    btnBelum.addEventListener("click", () => {
+      if (catStep < CONFIG.catStages.length - 1) {
+        applyCatStage(catStep + 1);
+        shakeCat();
+      }
+    });
+
+    btnMaafin.addEventListener("click", () => {
+      const rect = btnMaafin.getBoundingClientRect();
+      launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 2500);
+      setTimeout(() => {
+        showStage("stageGallery");
+      }, 280);
+    });
+
+    applyCatStage(0);
+
+    /* ==========================================================================
+       TAHAP 2 — RENDER 5 FOTO POLAROID (TANPA SLIDER) + FALLBACK AMAN
+       ========================================================================== */
+    const polaroidGrid = $("polaroidGrid");
+
+    function renderPolaroids() {
+      polaroidGrid.innerHTML = "";
+      CONFIG.photos.forEach((photo, idx) => {
+        const card = document.createElement("figure");
+        card.className = `polaroid-card${photo.featured ? " featured" : ""}`;
+        card.style.setProperty("--rotate", photo.rotate);
+        card.style.setProperty("--aspect", photo.aspect);
+
+        const src = localPhotoOverrides[idx] || photo.src;
+        card.innerHTML = `
+          <div class="polaroid-tape" aria-hidden="true"></div>
+          <div class="polaroid-photo-wrap">
+            <img src="${src}" alt="${photo.tag} — ${photo.caption}" style="object-position: ${photo.objectPosition};" loading="lazy" />
+            <div class="polaroid-fallback">
+              <div class="fallback-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </div>
+              <span class="fallback-filename">${photo.src}</span>
+              <label class="fallback-upload-link">
+                <input type="file" accept="image/*" />
+                <span>Pilih foto lokal</span>
+              </label>
+            </div>
+          </div>
+          <figcaption>
+            <div class="polaroid-meta">
+              <span>${photo.tag}</span>
+              <span>0${idx + 1} / 05</span>
+            </div>
+            <p class="polaroid-caption">${photo.caption}</p>
+          </figcaption>
+        `;
+
+        const img = card.querySelector("img");
+        const fileInput = card.querySelector("input[type='file']");
+
+        img.addEventListener("error", () => {
+          card.classList.add("is-fallback");
+        });
+
+        img.addEventListener("load", () => {
+          card.classList.remove("is-fallback");
+        });
+
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          localPhotoOverrides[idx] = URL.createObjectURL(file);
+          img.src = localPhotoOverrides[idx];
+        });
+
+        polaroidGrid.appendChild(card);
+      });
+    }
+
+    renderPolaroids();
+
+    // Tombol "Buka Surat" -> pindah ke Tahap 3
+    $("btnOpenLetter").addEventListener("click", () => {
+      showStage("stageLetter");
+    });
+
+    /* ==========================================================================
+       TAHAP 3 — AMPLOP 3D BERSEGEL LILIN & NAVIGASI
+       ========================================================================== */
+    const envelopeView = $("envelopeView");
+    const envelope3d = $("envelope3d");
+    const waxSealBtn = $("waxSealBtn");
+    const letterCardView = $("letterCardView");
+
+    function resetEnvelopeState() {
+      letterCardView.classList.remove("visible");
+      envelopeView.classList.remove("hidden");
+      envelope3d.classList.remove("is-open");
+      waxSealBtn.classList.remove("breaking");
+    }
+
+    waxSealBtn.addEventListener("click", () => {
+      waxSealBtn.classList.add("breaking");
+      const rect = waxSealBtn.getBoundingClientRect();
+      launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 1600);
+
+      setTimeout(() => {
+        envelope3d.classList.add("is-open");
+      }, 220);
+
+      setTimeout(() => {
+        envelopeView.classList.add("hidden");
+        letterCardView.classList.add("visible");
+      }, 940);
+    });
+
+    $("btnCloseEnvelope").addEventListener("click", resetEnvelopeState);
+    $("btnBackToGalleryTop").addEventListener("click", () => showStage("stageGallery"));
+    $("btnBackToGalleryBottom").addEventListener("click", () => showStage("stageGallery"));
+
+    $("btnRestart").addEventListener("click", () => {
+      resetEnvelopeState();
+      applyCatStage(0);
+      showStage("stageGate");
+    });
+  </script>
+</body>
+</html>
